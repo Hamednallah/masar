@@ -1,4 +1,4 @@
-import { Lesson } from '../core/model';
+import type { Lesson } from '../core/model';
 
 export const WEB: Lesson[] = [
   {

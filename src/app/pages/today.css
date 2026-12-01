@@ -30,7 +30,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 @keyframes call { 50% { transform: translateY(-5px); } }
 a.peg:hover { transform: translateY(-4px); }
 @media (max-width: 900px) {
-  .bench { grid-template-columns: 1fr; } .model { padding: 0; }
+  .bench { grid-template-columns: 1fr; } .model { padding: 0; aspect-ratio: 1.15; }
   .side { padding: 10px 20px 30px; }
   .paths { padding: 34px 20px; } .paths li { grid-template-columns: 1fr; gap: 8px; }
   .peg { width: 32px; height: 32px; }

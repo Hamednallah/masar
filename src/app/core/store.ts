@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
-import { LESSONS, LESSON, ORDER, PACKS } from '../content/paths';
-import { Card } from './model';
+import { CATALOG, PACK_META } from '../content/catalog';
+import { BY_ID, ORDER } from '../content/paths';
 
 const NUMBERS = ['stability', 'stabilityFast', 'difficulty', 'state', 'reps', 'lapses', 'scheduledDays', 'learningStep'] as const;
 export type CardState = Record<(typeof NUMBERS)[number], number> & { scheduleStatus: string; cardId: string; dueAt: string; lastReviewAt: string | null };
@@ -52,7 +52,8 @@ export function parse(text: string): Progress {
 
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export type Deck = Card;
+/** A review card by id, with where its text lives: a lesson of the path, or its must-know pack when lesson is null. */
+export interface CardRef { id: string; path: string; lesson: string | null; card: string }
 
 @Injectable({ providedIn: 'root' })
 export class Store {
@@ -61,11 +62,11 @@ export class Store {
   private readonly now = signal(new Date());
   readonly today = computed(() => dayKey(this.now()));
 
-  readonly doneCount = computed(() => LESSONS.filter(l => this.p().done[l.id]).length);
-  readonly next = computed(() => LESSON.get(ORDER.find(id => !this.p().done[id]) ?? ORDER[0])!);
-  readonly deck = computed<Deck[]>(() => [
-    ...LESSONS.filter(l => this.p().done[l.id]).flatMap(l => l.cards.map(c => ({ ...c, id: `${l.id}:${c.id}` }))),
-    ...PACKS.filter(k => this.p().learn[k.path]).flatMap(k => k.must.map(c => ({ ...c, id: `must-${k.path}:${c.id}` }))),
+  readonly doneCount = computed(() => CATALOG.filter(r => this.p().done[r.id]).length);
+  readonly next = computed(() => BY_ID.get(ORDER.find(id => !this.p().done[id]) ?? ORDER[0])!);
+  readonly deck = computed<CardRef[]>(() => [
+    ...CATALOG.filter(r => this.p().done[r.id]).flatMap(r => r.cards.map(card => ({ id: `${r.id}:${card}`, path: r.path, lesson: r.id, card }))),
+    ...PACK_META.filter(k => this.p().learn[k.path]).flatMap(k => k.must.map(card => ({ id: `must-${k.path}:${card}`, path: k.path, lesson: null, card }))),
   ]);
 
   constructor() {
@@ -101,7 +102,7 @@ export class Store {
     });
   }
 
-  due(): Deck[] {
+  due(): CardRef[] {
     const cards = this.p().cards, now = this.now();
     return this.deck().filter(c => !cards[c.id] || Date.parse(cards[c.id].dueAt) <= now.getTime());
   }

@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefaultScheduler, Rating } from 'ts-fsrs';
-import { KEY, Store, parse } from './store';
-import { LESSON } from '../content/paths';
+import { EMPTY, KEY, Store, parse } from './store';
+import { LESSON } from '../content/all';
+import { ORDER } from '../content/paths';
 
 const full = { stability: 3, stabilityFast: 2, difficulty: 3, state: 2, scheduleStatus: 'review', cardId: 'x', reps: 1, lapses: 0, scheduledDays: 4, learningStep: 0, dueAt: '2026-12-05T00:00:00.000Z', lastReviewAt: '2026-12-01T00:00:00.000Z' };
 const file = (cards: object) => JSON.stringify({ version: 1, cards });
@@ -50,6 +51,47 @@ it('a card becomes due while the app stays open', () => {
   expect(store.due().map(c => c.id)).not.toContain(id);
   vi.advanceTimersByTime(61_000);
   expect(store.due().map(c => c.id)).toContain(id);
+});
+
+describe('the review deck', () => {
+  const must = (path: string, n: number) => Array.from({ length: n }, (_, i) => ({ id: `must-${path}:m${i + 1}`, path, lesson: null, card: `m${i + 1}` }));
+  const cards = (lesson: string, path: string, ids: string[]) => ids.map(card => ({ id: `${lesson}:${card}`, path, lesson, card }));
+  const stamp = '2026-12-01T10:00:00.000Z';
+
+  it('lists the cards of finished lessons in path order, then the learned packs, with where their text lives', () => {
+    const store = TestBed.inject(Store);
+    store.p.set({ ...EMPTY, done: { 'ng-component': stamp, 'jpa-states': stamp, redis: stamp, cap: stamp, nest: stamp, 'indexes-deep': stamp }, learn: { jpa: true, micro: true } });
+    expect(store.deck()).toEqual([
+      ...cards('ng-component', 'angular', ['c1', 'c2', 'c3', 'c4']),
+      ...cards('jpa-states', 'jpa', ['c1', 'c2', 'c3', 'c4', 'c5']),
+      ...cards('indexes-deep', 'db', ['c1', 'c2', 'c3', 'c4', 'c5']),
+      ...cards('redis', 'redis', ['c1', 'c2', 'c3', 'c4', 'c5']),
+      ...cards('cap', 'design', ['c1', 'c2']),
+      ...cards('nest', 'node', ['c1', 'c2']),
+      ...must('jpa', 21),
+    ]);
+  });
+  it('is empty before anything is finished or learned', () => {
+    expect(TestBed.inject(Store).deck()).toEqual([]);
+  });
+  it('offers only the cards that are not scheduled yet or are due', () => {
+    const store = TestBed.inject(Store);
+    store.p.set({ ...EMPTY, done: { cap: stamp }, cards: { 'cap:c1': { ...full, dueAt: '2999-01-01T00:00:00.000Z' } } });
+    expect(store.due().map(c => c.id)).toEqual(['cap:c2']);
+  });
+});
+
+describe('next lesson', () => {
+  it('is the first lesson of the first path when nothing is finished', () => {
+    expect(TestBed.inject(Store).next()).toMatchObject({ id: 'ng-component', path: 'angular', station: 'Your first component', minutes: 25 });
+  });
+  it('skips finished lessons and wraps to the start when all are finished', () => {
+    const store = TestBed.inject(Store);
+    store.finish('ng-component');
+    expect(store.next().id).toBe('ng-typescript');
+    ORDER.forEach(id => store.finish(id));
+    expect(store.next().id).toBe('ng-component');
+  });
 });
 
 it('a lesson is mastered only after questions, speaking and building', () => {

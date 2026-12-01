@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
-import { LESSON, PACK, PATHS } from '../content/paths';
+import { RouterLink } from '@angular/router';
+import type { Loaded } from '../content/load';
+import { BY_ID, PATHS } from '../content/paths';
 import { Store } from '../core/store';
 
 @Component({
@@ -50,11 +51,11 @@ import { Store } from '../core/store';
 export class PathPage {
   readonly id = input.required<string>();
   readonly store = inject(Store);
+  readonly content = input<Loaded>();
   readonly pack = computed(() => {
-    const k = PACK.get(this.id());
+    const k = this.content()?.pack;
     return k?.must.length ? k : undefined;
   });
-  private readonly router = inject(Router);
   private readonly title = inject(Title);
   readonly path = computed(() => {
     const p = PATHS.find(x => x.id === this.id()), done = this.store.p().done;
@@ -64,7 +65,7 @@ export class PathPage {
         ...l,
         stops: l.stops.map(s => {
           const state = !s.id ? 'plan' : this.store.mastered(s.id) ? 'mastered' : done[s.id] ? 'done' : 'open';
-          const note = state === 'mastered' ? 'Mastered' : state === 'done' ? 'Finished' : s.id ? `${LESSON.get(s.id)!.minutes} min` : '';
+          const note = state === 'mastered' ? 'Mastered' : state === 'done' ? 'Finished' : s.id ? `${BY_ID.get(s.id)!.minutes} min` : '';
           return { ...s, state, note };
         }),
       })),
@@ -74,7 +75,6 @@ export class PathPage {
     effect(() => {
       const p = this.path();
       if (p) this.title.setTitle(`${p.name} | Masar`);
-      else this.router.navigateByUrl('/');
     });
   }
 }
