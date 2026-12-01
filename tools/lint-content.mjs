@@ -1,7 +1,7 @@
 // node tools/lint-content.mjs src/app/content/redis.ts [...]  Checks lesson and pack files without a build.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-const KINDS = 'client svc db cache queue log worker lock doc node pod lb flag clock bin'.split(' ');
+const KINDS = 'client svc db cache queue log worker lock doc node pod lb flag clock bin table index ext session page signal person'.split(' ');
 const words = t => t.trim().split(/\s+/).length;
 let bad = 0;
 const fail = (where, what) => { bad++; console.log(`${where}: ${what}`); };

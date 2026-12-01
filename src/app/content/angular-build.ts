@@ -5,8 +5,8 @@ export const NG_BUILD: Lesson[] = [
     id: 'ng-services', station: 'Services', title: 'Services and inject()', minutes: 25,
     hook: 'Two screens need the same list. Give it one owner, share it with inject(), and learn the two mistakes that break the sharing.',
     nodes: [
-      { id: 'a', kind: 'doc', x: 100, y: 140, label: 'Vehicle list' },
-      { id: 'b', kind: 'doc', x: 100, y: 330, label: 'Header badge' },
+      { id: 'a', kind: 'page', x: 100, y: 140, label: 'Vehicle list' },
+      { id: 'b', kind: 'page', x: 100, y: 330, label: 'Header badge' },
       { id: 'inj', kind: 'node', x: 320, y: 235, label: 'Injector' },
       { id: 'svc', kind: 'svc', x: 535, y: 235, label: 'VehicleStore' },
     ],
@@ -48,11 +48,11 @@ export const NG_BUILD: Lesson[] = [
     id: 'ng-routing', station: 'Routing', title: 'Routing: URLs to components', minutes: 25,
     hook: 'The URL decides what the user sees. Build the route table, read parameters, and avoid the traps that reload the app or show the wrong page.',
     nodes: [
-      { id: 'url', kind: 'client', x: 90, y: 235, label: 'URL bar' },
+      { id: 'url', kind: 'page', x: 90, y: 235, label: 'URL bar' },
       { id: 'tbl', kind: 'doc', x: 300, y: 100, label: 'Route table' },
       { id: 'rtr', kind: 'worker', x: 300, y: 330, label: 'Router' },
-      { id: 'out', kind: 'node', x: 520, y: 230, label: 'router-outlet' },
-      { id: 'det', kind: 'doc', x: 520, y: 360, label: 'VehicleDetail' },
+      { id: 'out', kind: 'page', x: 520, y: 230, label: 'router-outlet' },
+      { id: 'det', kind: 'page', x: 520, y: 360, label: 'VehicleDetail' },
     ],
     edges: [['url', 'rtr'], ['rtr', 'tbl'], ['rtr', 'out'], ['out', 'det']],
     steps: [
@@ -92,7 +92,7 @@ export const NG_BUILD: Lesson[] = [
     id: 'ng-http', station: 'HttpClient', title: 'HttpClient: talk to the Spring API', minutes: 30,
     hook: 'Call GET /vehicles and POST checkout, handle the 409, and meet the Observable traps that send nothing or send twice.',
     nodes: [
-      { id: 'cmp', kind: 'doc', x: 95, y: 110, label: 'VehicleList' },
+      { id: 'cmp', kind: 'page', x: 95, y: 110, label: 'VehicleList' },
       { id: 'svc', kind: 'svc', x: 95, y: 300, label: 'VehicleApi' },
       { id: 'http', kind: 'worker', x: 310, y: 200, label: 'HttpClient' },
       { id: 'api', kind: 'svc', x: 520, y: 110, label: 'Spring API' },
@@ -135,8 +135,8 @@ export const NG_BUILD: Lesson[] = [
     id: 'ng-resource', station: 'httpResource', title: 'httpResource: reads as signals', minutes: 25,
     hook: 'Replace subscribe-and-store with a resource. Get value, loading and error as signals, react to a filter, and know where it must not be used.',
     nodes: [
-      { id: 'flt', kind: 'flag', x: 90, y: 115, label: 'Filter signal' },
-      { id: 'cmp', kind: 'doc', x: 90, y: 320, label: 'VehicleList' },
+      { id: 'flt', kind: 'signal', x: 90, y: 115, label: 'Filter signal' },
+      { id: 'cmp', kind: 'page', x: 90, y: 320, label: 'VehicleList' },
       { id: 'res', kind: 'worker', x: 315, y: 215, label: 'httpResource' },
       { id: 'api', kind: 'svc', x: 535, y: 215, label: 'Spring API' },
     ],
@@ -178,9 +178,9 @@ export const NG_BUILD: Lesson[] = [
     id: 'ng-forms', station: 'Signal Forms', title: 'Signal Forms: a form over a signal', minutes: 30,
     hook: 'Build the add-vehicle form. Your data stays a plain signal, the form is a view over it, and submit runs only when the form is valid.',
     nodes: [
-      { id: 'mdl', kind: 'flag', x: 90, y: 225, label: 'Model signal' },
+      { id: 'mdl', kind: 'signal', x: 90, y: 225, label: 'Model signal' },
       { id: 'frm', kind: 'worker', x: 310, y: 105, label: 'form()' },
-      { id: 'inp', kind: 'doc', x: 310, y: 345, label: 'Input' },
+      { id: 'inp', kind: 'page', x: 310, y: 345, label: 'Input' },
       { id: 'api', kind: 'svc', x: 535, y: 225, label: 'Spring API' },
     ],
     edges: [['mdl', 'frm'], ['frm', 'inp'], ['frm', 'api']],
@@ -223,10 +223,10 @@ export const NG_BUILD: Lesson[] = [
     hook: 'Write rules, show errors at the right moment, check a plate with the server, and map a 409 back onto the field. Then see why the database has the last word.',
     nodes: [
       { id: 'sch', kind: 'worker', x: 95, y: 115, label: 'Schema rules' },
-      { id: 'fld', kind: 'doc', x: 95, y: 325, label: 'Field' },
-      { id: 'err', kind: 'log', x: 315, y: 220, label: 'errors()' },
+      { id: 'fld', kind: 'page', x: 95, y: 325, label: 'Field' },
+      { id: 'err', kind: 'signal', x: 315, y: 220, label: 'errors()' },
       { id: 'srv', kind: 'svc', x: 535, y: 115, label: 'Spring API' },
-      { id: 'msg', kind: 'client', x: 535, y: 330, label: 'Message' },
+      { id: 'msg', kind: 'page', x: 535, y: 330, label: 'Message' },
     ],
     edges: [['sch', 'fld'], ['sch', 'err'], ['fld', 'err'], ['srv', 'err'], ['err', 'msg']],
     steps: [
@@ -267,11 +267,11 @@ export const NG_BUILD: Lesson[] = [
     id: 'ng-login', station: 'Login', title: 'Login: interceptors, tokens and refresh', minutes: 35,
     hook: 'Send the JWT and the tenant header from one place, choose where the token lives and what each choice costs, and refresh without a stampede.',
     nodes: [
-      { id: 'ui', kind: 'client', x: 90, y: 330, label: 'Login page' },
+      { id: 'ui', kind: 'page', x: 90, y: 330, label: 'Login page' },
       { id: 'sto', kind: 'cache', x: 90, y: 120, label: 'Token store' },
       { id: 'int', kind: 'worker', x: 320, y: 225, label: 'Interceptor' },
       { id: 'api', kind: 'svc', x: 540, y: 120, label: 'Spring API' },
-      { id: 'aut', kind: 'lock', x: 540, y: 340, label: 'Auth endpoint' },
+      { id: 'aut', kind: 'svc', x: 540, y: 340, label: 'Auth endpoint' },
     ],
     edges: [['ui', 'sto'], ['ui', 'aut'], ['ui', 'int'], ['sto', 'int'], ['int', 'api'], ['int', 'aut']],
     steps: [
@@ -312,12 +312,12 @@ export const NG_BUILD: Lesson[] = [
     id: 'ng-guards', station: 'Guards and lazy routes', title: 'Guards and lazy routes', minutes: 30,
     hook: 'Keep users out of screens they cannot use, load admin code only when needed, and remember what a guard can never do.',
     nodes: [
-      { id: 'url', kind: 'client', x: 90, y: 235, label: 'Navigate' },
+      { id: 'url', kind: 'person', x: 90, y: 235, label: 'Navigate' },
       { id: 'rtr', kind: 'worker', x: 310, y: 110, label: 'Router' },
       { id: 'grd', kind: 'lock', x: 310, y: 350, label: 'Guard' },
-      { id: 'cmp', kind: 'doc', x: 535, y: 100, label: 'Admin page' },
-      { id: 'bun', kind: 'bin', x: 535, y: 235, label: 'admin chunk' },
-      { id: 'lgn', kind: 'doc', x: 535, y: 365, label: 'Login page' },
+      { id: 'cmp', kind: 'page', x: 535, y: 100, label: 'Admin page' },
+      { id: 'bun', kind: 'doc', x: 535, y: 235, label: 'admin chunk' },
+      { id: 'lgn', kind: 'page', x: 535, y: 365, label: 'Login page' },
     ],
     edges: [['url', 'rtr'], ['rtr', 'grd'], ['rtr', 'bun'], ['bun', 'cmp'], ['grd', 'lgn'], ['rtr', 'cmp']],
     steps: [

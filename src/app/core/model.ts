@@ -1,5 +1,6 @@
 export type Kind =
-  | 'client' | 'svc' | 'db' | 'cache' | 'queue' | 'log' | 'worker' | 'lock' | 'doc' | 'node' | 'pod' | 'lb' | 'flag' | 'clock' | 'bin';
+  | 'client' | 'svc' | 'db' | 'cache' | 'queue' | 'log' | 'worker' | 'lock' | 'doc' | 'node' | 'pod' | 'lb' | 'flag' | 'clock' | 'bin'
+  | 'table' | 'index' | 'ext' | 'session' | 'page' | 'signal' | 'person';
 export type Tone = 'go' | 'ok' | 'bad' | 'copy';
 
 export interface SceneNode { id: string; kind: Kind; x: number; y: number; label: string }

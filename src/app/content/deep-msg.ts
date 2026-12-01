@@ -207,8 +207,8 @@ export const MSG: Lesson[] = [
     nodes: [
       { id: 'lg', kind: 'log', x: 70, y: 100, label: 'Partition' },
       { id: 'nt', kind: 'svc', x: 290, y: 100, label: 'Notify service' },
-      { id: 'em', kind: 'svc', x: 510, y: 100, label: 'Email provider' },
-      { id: 'of', kind: 'db', x: 290, y: 330, label: '__consumer_offsets' },
+      { id: 'em', kind: 'ext', x: 510, y: 100, label: 'Email provider' },
+      { id: 'of', kind: 'log', x: 290, y: 330, label: '__consumer_offsets' },
     ],
     edges: [['lg', 'nt'], ['nt', 'em'], ['nt', 'of']],
     steps: [
@@ -304,7 +304,7 @@ export const MSG: Lesson[] = [
       { id: 'rl', kind: 'worker', x: 300, y: 340, label: 'Relay' },
       { id: 'br', kind: 'log', x: 520, y: 340, label: 'Kafka topic' },
       { id: 'nt', kind: 'svc', x: 520, y: 110, label: 'Notify service' },
-      { id: 'ib', kind: 'db', x: 300, y: 110, label: 'Inbox' },
+      { id: 'ib', kind: 'table', x: 300, y: 110, label: 'Inbox' },
     ],
     edges: [['bk', 'db'], ['db', 'rl'], ['rl', 'br'], ['br', 'nt'], ['nt', 'ib']],
     steps: [
@@ -354,7 +354,7 @@ export const MSG: Lesson[] = [
     nodes: [
       { id: 'tp', kind: 'log', x: 70, y: 110, label: 'payment.taken' },
       { id: 'co', kind: 'worker', x: 290, y: 110, label: 'Notify consumer' },
-      { id: 'ap', kind: 'svc', x: 510, y: 110, label: 'Email provider' },
+      { id: 'ap', kind: 'ext', x: 510, y: 110, label: 'Email provider' },
       { id: 'rt', kind: 'log', x: 290, y: 330, label: 'Retry topic' },
       { id: 'dl', kind: 'log', x: 520, y: 330, label: 'Dead letter topic' },
     ],
@@ -551,7 +551,7 @@ export const MSG: Lesson[] = [
     hook: 'Your event is an API for people you will never meet. Change it without breaking the ones already reading.',
     nodes: [
       { id: 'pr', kind: 'svc', x: 60, y: 110, label: 'Booking service' },
-      { id: 'rg', kind: 'doc', x: 290, y: 110, label: 'Schema registry' },
+      { id: 'rg', kind: 'svc', x: 290, y: 110, label: 'Schema registry' },
       { id: 'tp', kind: 'log', x: 290, y: 330, label: 'booking.placed' },
       { id: 'n1', kind: 'svc', x: 520, y: 110, label: 'Notify (v1)' },
       { id: 'n2', kind: 'svc', x: 520, y: 330, label: 'Analytics (v2)' },
