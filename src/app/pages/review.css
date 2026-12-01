@@ -3,14 +3,15 @@
 .card { perspective: 1400px; border: 0; background: none; padding: 0; height: min(46vh, 380px); position: relative; width: 100%; }
 .face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; text-align: center; padding: 34px; border-radius: 22px; background: var(--panel); font-family: var(--sign-font); font-weight: 800; font-size: clamp(1.4rem, 3.4vw, 2.1rem); line-height: 1.2; backface-visibility: hidden; transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
 .face small { font-family: var(--body-font); font-weight: 400; font-size: 1rem; color: var(--muted); }
-.face::before { content: ''; width: 30px; height: 30px; border-radius: 50%; border: 8px solid var(--line); }
+.face::before { content: ''; width: 30px; height: 30px; border-radius: 50%; border: 8px solid var(--go); }
 .face.back small { color: #cdd9ea; }
-.back { transform: rotateY(180deg); background: var(--sign); color: #fff; font-size: clamp(1.2rem, 2.8vw, 1.6rem); }
+.back { transform: rotateY(180deg); background: var(--deep); color: #fff; font-size: clamp(1.2rem, 2.8vw, 1.6rem); }
 .open .face { transform: rotateY(-180deg); }
 .open .back { transform: rotateY(0); }
 .grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; animation: arrive 0.3s ease-out; }
 .grades .plain { justify-content: center; background: var(--panel); padding: 4px 6px 0; }
-.g1 { border-color: var(--bad); } .g3 { border-color: var(--ok); } .g4 { border-color: var(--l-data); }
+.g1 { box-shadow: 0 5px 0 var(--bad); } .g3, .g4 { box-shadow: 0 5px 0 var(--ok); }
+
 .empty { max-width: 620px; margin: 0 auto; padding: 80px 24px; }
 .empty h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; }
 .empty p { font-size: 1.15rem; margin: 14px 0 26px; }

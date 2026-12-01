@@ -1,2 +1,2 @@
-{ "name": "Masar", "short_name": "Masar", "description": "Backend interview study, one station at a time.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e3eaf2", "theme_color": "#14305a",
+{ "name": "Masar", "short_name": "Masar", "description": "Backend interview study, one station at a time.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#dfe8e6", "theme_color": "#17383c",
   "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

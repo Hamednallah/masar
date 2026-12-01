@@ -2,7 +2,7 @@ import { Lesson } from '../core/model';
 
 export const DATA: Lesson[] = [
   {
-    id: 'n-plus-one', line: 'data', station: 'N+1', title: 'The N+1 query', minutes: 6,
+    id: 'n-plus-one', station: 'N+1', title: 'The N+1 query', minutes: 6,
     hook: 'One page, twenty-one queries. See where the extra twenty come from.',
     nodes: [
       { id: 'app', kind: 'svc', x: 95, y: 225, label: 'OrderService' },
@@ -17,7 +17,7 @@ export const DATA: Lesson[] = [
       { title: 'Two lists are a different trap', say: 'Joining two collections multiplies rows, and two bags throw MultipleBagFetchException. Join one list and load the other in batches.', hot: ['ctx'], tags: { db: '20 x 5 x 8' }, flows: [{ path: ['db', 'app'], label: '800 rows', tone: 'bad' }], meters: [{ label: 'Rows sent for 20 orders', value: '800', pct: 100, bad: true }] },
       { title: 'Lock it with a test', say: 'Count statements in an integration test and assert the number. A review can miss N+1; a failing test cannot.', hot: ['app'], tags: { app: 'expect 1' }, flows: [{ path: ['app', 'db'], label: '1 statement', tone: 'ok' }], meters: [{ label: 'Queries', value: '1 of 1', pct: 5 }] },
     ],
-    quiz: { q: 'Why not mark every association EAGER to stop N+1?', options: ['EAGER is deprecated', 'It loads data that most use cases never read', 'EAGER disables the first-level cache'], answer: 1, why: 'EAGER moves the decision to the mapping, so every query pays for it, and JPQL can still fire extra selects.' },
+    quiz: [{ q: 'Why not mark every association EAGER to stop N+1?', options: ['EAGER is deprecated', 'It loads data that most use cases never read', 'EAGER disables the first-level cache'], answer: 1, why: 'EAGER moves the decision to the mapping, so every query pays for it, and JPQL can still fire extra selects.' }],
     cards: [
       { id: 'c1', q: 'What causes N+1?', a: 'Lazy associations read in a loop: one query for the parents, then one per parent.' },
       { id: 'c2', q: 'Name three fixes for N+1.', a: 'JOIN FETCH, an entity graph, or a DTO projection. Batch fetching for the second collection.' },
@@ -26,7 +26,7 @@ export const DATA: Lesson[] = [
     sources: [{ label: 'Hibernate ORM user guide, fetching', url: 'https://docs.hibernate.org/orm/current/userguide/html_single/#fetching' }],
   },
   {
-    id: 'indexes', line: 'data', station: 'Indexes', title: 'Indexes and EXPLAIN', minutes: 6,
+    id: 'indexes', station: 'Indexes', title: 'Indexes and EXPLAIN', minutes: 6,
     hook: 'The planner is not ignoring your index. It did the maths.',
     nodes: [
       { id: 'q', kind: 'client', x: 85, y: 225, label: 'Query' },
@@ -42,7 +42,7 @@ export const DATA: Lesson[] = [
       { title: 'Too many matches', say: 'If a filter keeps half the table, jumping between index and table costs more than reading straight through. The planner picks the cheaper road.', hot: ['plan'], flows: [{ path: ['q', 'plan', 't'], label: '50 % match' }], meters: [{ label: 'Selectivity', value: '50 %', pct: 50, bad: true }] },
       { title: 'Read the plan, not your hopes', say: 'EXPLAIN ANALYZE shows estimated and actual rows. A large gap means stale statistics. Every extra index also slows each write.', hot: ['plan'], tags: { plan: 'est 10, real 90k' }, flows: [{ path: ['plan', 't'], label: 'ANALYZE', tone: 'copy' }] },
     ],
-    quiz: { q: 'Estimated rows 10, actual rows 90,000. What do you check first?', options: ['Add more RAM', 'Table statistics', 'Switch to a hash index'], answer: 1, why: 'The planner chose a plan for 10 rows. Refresh or improve the statistics before touching anything else.' },
+    quiz: [{ q: 'Estimated rows 10, actual rows 90,000. What do you check first?', options: ['Add more RAM', 'Table statistics', 'Switch to a hash index'], answer: 1, why: 'The planner chose a plan for 10 rows. Refresh or improve the statistics before touching anything else.' }],
     cards: [
       { id: 'c1', q: 'Why might PostgreSQL ignore an index?', a: 'The filter matches too many rows, so a sequential scan is cheaper.' },
       { id: 'c2', q: 'What does EXPLAIN ANALYZE add to EXPLAIN?', a: 'It runs the query and shows actual rows and time beside the estimates.' },
@@ -51,7 +51,7 @@ export const DATA: Lesson[] = [
     sources: [{ label: 'PostgreSQL, using EXPLAIN', url: 'https://www.postgresql.org/docs/current/using-explain.html' }, { label: 'PostgreSQL, multicolumn indexes', url: 'https://www.postgresql.org/docs/current/indexes-multicolumn.html' }],
   },
   {
-    id: 'isolation', line: 'data', station: 'Isolation', title: 'Isolation and write skew', minutes: 7,
+    id: 'isolation', station: 'Isolation', title: 'Isolation and write skew', minutes: 7,
     hook: 'Two correct transactions, one broken rule.',
     nodes: [
       { id: 'a', kind: 'client', x: 95, y: 100, label: 'Doctor A' },
@@ -66,7 +66,7 @@ export const DATA: Lesson[] = [
       { title: 'Write skew', say: 'Both snapshots say two. Both doctors leave. They updated different rows, so nothing conflicted, and nobody is on call.', hot: ['db'], tags: { db: '0 on call' }, flows: [{ path: ['a', 'db'], label: 'leave', tone: 'bad' }, { path: ['b', 'db'], label: 'leave', tone: 'bad', at: 0.2 }] },
       { title: 'SERIALIZABLE, with a retry', say: 'PostgreSQL tracks the dangerous reads and fails one transaction with SQLSTATE 40001. Your code must retry it. Cost: retries, not deadlocks.', down: ['b'], tags: { db: '1 on call', b: '40001' }, flows: [{ path: ['a', 'db'], label: 'leave', tone: 'ok' }, { path: ['db', 'b'], label: 'retry', tone: 'bad', at: 1.1 }] },
     ],
-    quiz: { q: 'Does REPEATABLE READ in PostgreSQL allow phantom reads?', options: ['Yes', 'No', 'Only on indexed columns'], answer: 1, why: 'The SQL standard permits them at this level; the PostgreSQL implementation does not. Write skew is what remains.' },
+    quiz: [{ q: 'Does REPEATABLE READ in PostgreSQL allow phantom reads?', options: ['Yes', 'No', 'Only on indexed columns'], answer: 1, why: 'The SQL standard permits them at this level; the PostgreSQL implementation does not. Write skew is what remains.' }],
     cards: [
       { id: 'c1', q: 'Default isolation level in PostgreSQL?', a: 'READ COMMITTED.' },
       { id: 'c2', q: 'What is write skew?', a: 'Two transactions read the same data, write different rows, and together break a rule.' },
@@ -75,7 +75,7 @@ export const DATA: Lesson[] = [
     sources: [{ label: 'PostgreSQL, transaction isolation', url: 'https://www.postgresql.org/docs/current/transaction-iso.html' }],
   },
   {
-    id: 'sql-nosql', line: 'data', station: 'SQL or NoSQL', title: 'SQL or NoSQL', minutes: 5,
+    id: 'sql-nosql', station: 'SQL or NoSQL', title: 'SQL or NoSQL', minutes: 5,
     hook: 'Start from the questions you ask the data, not from the database.',
     nodes: [
       { id: 'app', kind: 'svc', x: 95, y: 225, label: 'Service' },
@@ -90,36 +90,11 @@ export const DATA: Lesson[] = [
       { title: 'Embed or reference', say: 'Embed what is small and read together. Reference what grows without limit or is shared. A MongoDB document stops at 16 MB.', on: ['app', 'mg'], hot: ['mg'], fill: { mg: 8 }, tags: { mg: 'unbounded array' }, flows: [{ path: ['app', 'mg'], label: 'push', tone: 'bad' }] },
       { title: 'Two stores, one new problem', say: 'Using both is fine, but a write to each can half-fail. Commit to one, then move the change to the other through an outbox.', hot: ['app'], flows: [{ path: ['app', 'pg'], label: 'commit', tone: 'ok' }, { path: ['app', 'mg'], label: 'copy later', tone: 'copy', at: 1.1 }] },
     ],
-    quiz: { q: 'Where would you store customer balances?', options: ['Relational, with constraints', 'A document per customer', 'In the cache'], answer: 0, why: 'Money needs transactions and constraints. The database should make a bad state impossible.' },
+    quiz: [{ q: 'Where would you store customer balances?', options: ['Relational, with constraints', 'A document per customer', 'In the cache'], answer: 0, why: 'Money needs transactions and constraints. The database should make a bad state impossible.' }],
     cards: [
       { id: 'c1', q: 'When do you embed in a document model?', a: 'When the data is small, bounded and read together with its parent.' },
       { id: 'c2', q: 'What decides SQL versus NoSQL?', a: 'Access patterns and the invariants that must hold.' },
     ],
     sources: [{ label: 'MongoDB, data modeling', url: 'https://www.mongodb.com/docs/manual/data-modeling/' }, { label: 'MongoDB limits', url: 'https://www.mongodb.com/docs/manual/reference/limits/' }],
-  },
-  {
-    id: 'redis', line: 'data', station: 'Redis', title: 'Cache-aside and the stampede', minutes: 7,
-    hook: 'A cache is easy until the moment a key expires.',
-    nodes: [
-      { id: 'app', kind: 'svc', x: 95, y: 225, label: 'App' },
-      { id: 'r', kind: 'cache', x: 300, y: 95, label: 'Redis' },
-      { id: 'db', kind: 'db', x: 505, y: 225, label: 'Database' },
-      { id: 'lk', kind: 'lock', x: 300, y: 350, label: 'One loader' },
-    ],
-    edges: [['app', 'r'], ['app', 'db'], ['app', 'lk'], ['lk', 'db']],
-    steps: [
-      { title: 'Miss, then fill', say: 'Ask Redis first. On a miss, read the database and store the answer with a TTL. The next reader gets it from memory.', on: ['app', 'r', 'db'], flows: [{ path: ['app', 'r'], label: 'GET' }, { path: ['r', 'app'], label: 'miss', tone: 'bad', at: 1 }, { path: ['app', 'db'], label: 'SELECT', at: 2 }, { path: ['db', 'app'], tone: 'ok', at: 3 }, { path: ['app', 'r'], label: 'SET + TTL', tone: 'copy', at: 4 }] },
-      { title: 'Hit', say: 'Most reads stop at Redis. Watch the hit rate: a cache that rarely hits only adds one more hop.', on: ['app', 'r', 'db'], hot: ['r'], flows: [{ path: ['app', 'r', 'app'], label: 'hit', tone: 'ok', dur: 0.6 }], meters: [{ label: 'Hit rate', value: '94 %', pct: 94 }] },
-      { title: 'Change: write, then delete the key', say: 'Update the database first, then delete the key. Deleting is safer than writing the new value, because two writers can finish in the wrong order.', on: ['app', 'r', 'db'], flows: [{ path: ['app', 'db'], label: 'UPDATE' }, { path: ['app', 'r'], label: 'DEL', tone: 'bad', at: 1.1 }] },
-      { title: 'Stampede', say: 'A popular key expires. Hundreds of requests miss together and all reach the database at the same moment.', on: ['app', 'r', 'db'], hot: ['db'], flows: [0, 1, 2, 3, 4].map(i => ({ path: ['app', 'db'], tone: 'bad' as const, at: i * 0.15, dur: 0.8, label: i === 2 ? '500 reads' : undefined })), meters: [{ label: 'Database load', value: '98 %', pct: 98, bad: true }] },
-      { title: 'Let one loader through', say: 'One request takes a short lock and reloads; the rest wait or serve the old value. Add random jitter so keys do not expire together.', hot: ['lk'], flows: [{ path: ['app', 'lk', 'db'], label: 'one reload', tone: 'ok' }], meters: [{ label: 'Database load', value: '12 %', pct: 12 }] },
-    ],
-    quiz: { q: 'Sessions must not be evicted. What do you choose?', options: ['volatile-lru with a TTL on every session', 'noeviction and enough memory', 'allkeys-lru'], answer: 1, why: 'volatile-lru evicts keys that have a TTL, so every session becomes a candidate.' },
-    cards: [
-      { id: 'c1', q: 'Order of operations for a cache-aside update?', a: 'Write the database, then delete the key.' },
-      { id: 'c2', q: 'Two defences against a stampede?', a: 'A single loader (lock or request coalescing) and TTL jitter.' },
-      { id: 'c3', q: 'Is SET NX PX the Redlock algorithm?', a: 'No. It is a single-instance lock, and it has no fencing token.' },
-    ],
-    sources: [{ label: 'Redis, key eviction', url: 'https://redis.io/docs/latest/develop/reference/eviction/' }, { label: 'Redis, distributed locks', url: 'https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/' }],
   },
 ];

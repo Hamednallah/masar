@@ -1,30 +1,40 @@
-<section [class]="'board l-' + store.next().line">
-  <div class="words">
+<section class="bench">
+  <div class="model">
+    <app-scene [lesson]="store.next()" [state]="preview()" [caption]="store.next().title" />
+  </div>
+  <div class="side">
     @if (finished()) {
-      <h1>Every station visited</h1>
-      <p>Keep the cards moving and ride any lesson again from the map.</p>
+      <h1>Every ready lesson is finished</h1>
+      <p>Keep the cards moving. Master the rest by saying them aloud and building the drills.</p>
       <a class="go" routerLink="/review">Review cards</a>
     } @else {
-      <p class="stop-name"><i aria-hidden="true"></i>Next stop: {{ store.next().station }}</p>
       <h1>{{ store.next().title }}</h1>
       <p>{{ store.next().hook }}</p>
       <a class="go" [routerLink]="['/lesson', store.next().id]">Start, {{ store.next().minutes }} minutes</a>
     }
-  </div>
-  <div class="day">
     <h2>{{ left() }}</h2>
-    <ol [style.--at]="current() < 0 ? blocks().length - 1 : current()">
+    <ul>
       @for (b of blocks(); track b.id) {
         <li [class.done]="b.done">
-          <button type="button" role="checkbox" [attr.aria-checked]="b.done" [attr.aria-label]="b.name + ', ' + b.minutes + ' minutes'" (click)="store.toggleBlock(b.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg></button>
-          <span><strong>{{ b.name }}</strong> {{ b.minutes }} min<em>{{ b.what }}</em></span>
+          <button type="button" role="switch" [attr.aria-checked]="b.done" [attr.aria-label]="b.name + ', ' + b.minutes + ' minutes'" (click)="store.toggleBlock(b.id)"><i></i></button>
+          <span><strong>{{ b.name }}, {{ b.minutes }} min</strong><em>{{ b.what }}</em></span>
         </li>
       }
-      <span class="train" aria-hidden="true"></span>
-    </ol>
+    </ul>
   </div>
 </section>
-<section class="map">
-  <h2>The line map</h2>
-  <app-map />
+<section class="paths">
+  <header><h2>Paths</h2><p>{{ ready }} of {{ planned }} lessons are ready. Empty pegs are planned.</p></header>
+  <ul>
+    @for (p of paths(); track p.id) {
+      <li>
+        <a [routerLink]="['/path', p.id]"><strong>{{ p.name }}</strong><span>{{ p.goal }}</span></a>
+        <div class="pegs">
+          @for (g of p.pegs; track g.name) {
+            @if (g.id) { <a [class]="'peg ' + g.state" [routerLink]="['/lesson', g.id]" [title]="g.name" [attr.aria-label]="g.name"></a> } @else { <i class="peg plan" [title]="g.name"></i> }
+          }
+        </div>
+      </li>
+    }
+  </ul>
 </section>

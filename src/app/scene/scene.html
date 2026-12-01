@@ -1,64 +1,53 @@
-<svg viewBox="0 0 600 470" role="img" [attr.aria-label]="summary()">
+<svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="caption()">
+  <path class="cast" [attr.d]="mat().shade" />
+  @for (s of mat().slab; track $index) { <path [attr.class]="s.c" [attr.d]="s.d" /> }
+  @for (l of mat().lines; track l.d) { <path class="grid" [class.strong]="l.strong" [attr.d]="l.d" /> }
+  <path class="ticks" [attr.d]="mat().ticks" />
   @for (e of edges(); track e.key) {
-    <path class="bed" [class.off]="!e.show" [attr.d]="e.path" />
-    <path class="edge" [class.off]="!e.show" [class.cut]="e.cut" [attr.d]="e.path" />
-  }
-  @if (!reduced()) {
-    @for (p of pulses(); track p.key) {
-      <circle class="pulse" [class]="'tone-' + p.tone" [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r" [attr.opacity]="p.o" />
-    }
-  }
-  @if (!reduced()) {
-    @for (m of trains(); track m.key) {
-      <g [class]="'train tone-' + m.tone" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'">
-        @for (g of m.trail; track $index) { <circle class="ghost" [attr.cx]="g.x - m.x" [attr.cy]="g.y - m.y" [attr.r]="g.r" [attr.opacity]="g.o" /> }
-        <circle r="13" /><circle class="eye" r="5" />
-        @if (m.label) { <text class="cargo" y="-22">{{ m.label }}</text> }
-      </g>
-    }
-  }
-  @for (n of nodes(); track n.id) {
-    <g class="node" [class.off]="!n.show" [class.hot]="n.hot" [class.down]="n.down" [attr.transform]="'translate(' + n.x + ' ' + n.y + ')'">
-      <g class="body">
-        <rect class="halo" x="-45" y="-45" width="90" height="90" rx="24" />
-        <rect class="sign" x="-36" y="-36" width="72" height="72" rx="17" />
-        <path class="icon" transform="translate(-24 -24)" [attr.d]="icons[n.kind]" />
-        @if (n.down) {
-          <path class="stop" d="M-30 30L30 -30" />
-        }
-        <text class="label" y="68">{{ n.label }}</text>
-        @if (n.fill !== undefined) {
-          <g transform="translate(-60 78)">
-            @for (c of cells; track c) {
-              <rect class="cell" [class.full]="c < n.fill" [attr.x]="c * 15" width="12" height="12" rx="3" />
-            }
-          </g>
-        }
-        @if (n.tag) {
-          <g class="tag" transform="translate(0 -50)">
-            <rect [attr.x]="-(n.tag.length * 4.600 + 10)" y="-13" [attr.width]="n.tag.length * 9.200 + 20" height="26" rx="13" />
-            <text y="5">{{ n.tag }}</text>
-          </g>
-        }
-      </g>
+    <g [class.off]="!e.show">
+      <path class="groove" [attr.d]="e.path" />
+      <path class="wire" [class.cut]="e.cut" [attr.d]="e.path" />
     </g>
   }
-  @if (reduced()) {
+  @if (!reduced()) {
+    @for (r of rings(); track r.key) { <ellipse [attr.class]="'ring tone-' + r.tone" [attr.cx]="r.x" [attr.cy]="r.y" [attr.rx]="r.r" [attr.ry]="r.r / 2" [attr.opacity]="r.o" /> }
+  }
+  @for (n of nodes(); track n.id) {
+    <g class="node" [class.off]="!n.show" [class.hot]="n.hot" [class.down]="n.down" [attr.transform]="'translate(' + n.p.x + ' ' + n.p.y + ')'">
+      <ellipse class="glow" rx="66" ry="33" />
+      <ellipse class="shadow" cx="7" cy="6" rx="50" ry="24" />
+      <g class="part">@for (s of parts[n.kind]; track $index) { <path [attr.class]="s.c" [attr.d]="s.d" /> }</g>
+      <rect class="plate" [attr.x]="-(n.label.length * 4.900 + 11)" y="34" [attr.width]="n.label.length * 9.800 + 22" height="28" rx="8" /><text class="label" y="54">{{ n.label }}</text>
+      @if (n.fill !== undefined) {
+        <g transform="translate(-58 70)">@for (c of cells; track c) { <rect class="cell" [class.full]="c < n.fill" [attr.x]="c * 14.5" width="11.5" height="11.5" rx="3" /> }</g>
+      }
+    </g>
+  }
+  @if (!reduced()) {
+    @for (m of parcels(); track m.key) {
+      <g [attr.class]="'parcel tone-' + m.tone" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'">
+        <g [attr.transform]="'scale(' + m.size + ')'">
+          <ellipse class="shadow" cx="4" cy="4" rx="26" ry="13" />
+          @for (s of parcel; track $index) { <path [attr.class]="s.c" [attr.d]="s.d" /> }
+        </g>
+        @if (m.label) { <rect class="plate" [attr.x]="-(m.label.length * 4.600 + 9)" y="-63" [attr.width]="m.label.length * 9.200 + 18" height="27" rx="8" /><text class="cargo" y="-44">{{ m.label }}</text> }
+      </g>
+    }
+  } @else {
     @for (m of stills(); track m.key) {
-      <g [class]="'still tone-' + m.tone" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'">
-        <circle r="13" /><text class="num" y="5">{{ m.n }}</text>
+      <g [attr.class]="'still tone-' + m.tone" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'">
+        <circle r="14" /><text class="num" y="5">{{ m.n }}</text>
         @if (m.label) { <text class="cargo" [attr.y]="m.up">{{ m.label }}</text> }
       </g>
     }
   }
-</svg>
-@if (now().meters; as ms) {
-  <ul class="meters">
-    @for (m of ms; track m.label) {
-      <li [class.bad]="m.bad">
-        <span>{{ m.label }}</span><strong>{{ m.value }}</strong>
-        <i><b [style.transform]="'scaleX(' + m.pct / 100 + ')'"></b></i>
-      </li>
+  @for (n of nodes(); track n.id) {
+    @if (n.tag && n.show) {
+      <g class="tag" [class.bad]="n.down" [attr.transform]="'translate(' + n.p.x + ' ' + (n.p.y - 84) + ')'">
+        <path [attr.d]="'M-7 15L0 25L7 15Z'" />
+        <rect [attr.x]="-(n.tag.length * 4.700 + 12)" y="-16" [attr.width]="n.tag.length * 9.400 + 24" height="32" rx="9" />
+        <text y="6">{{ n.tag }}</text>
+      </g>
     }
-  </ul>
-}
+  }
+</svg>

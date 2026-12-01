@@ -3,15 +3,17 @@ import { pointAt, route } from './geometry';
 import { EMPTY, dayKey, parse } from './store';
 
 describe('route', () => {
-  it('turns only by 45 degrees', () => {
-    const pts = route({ x: 0, y: 0 }, { x: 300, y: 100 });
-    expect(pts).toEqual([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 200, y: 100 }, { x: 300, y: 100 }]);
+  it('follows the long side first', () => {
+    expect(route({ x: 0, y: 0 }, { x: 300, y: 100 })).toEqual([{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 100 }]);
+    expect(route({ x: 0, y: 0 }, { x: 10, y: 100 })).toEqual([{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 10, y: 100 }]);
+  });
+  it('is straight when the stations line up', () => {
+    expect(route({ x: 0, y: 5 }, { x: 9, y: 5 })).toHaveLength(2);
   });
   it('starts and ends on the stations', () => {
     const pts = route({ x: 10, y: 400 }, { x: 60, y: 20 });
     expect(pointAt(pts, 0)).toEqual({ x: 10, y: 400 });
-    expect(pointAt(pts, 1).x).toBeCloseTo(60);
-    expect(pointAt(pts, 1).y).toBeCloseTo(20);
+    expect(pointAt(pts, 1)).toEqual({ x: 60, y: 20 });
   });
 });
 

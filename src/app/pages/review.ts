@@ -1,6 +1,5 @@
 import { Component, ElementRef, afterNextRender, Injector, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LESSON } from '../content/lines';
 import { CardState, Store } from '../core/store';
 
 const GRADES = [{ n: 1, name: 'Forgot' }, { n: 2, name: 'Hard' }, { n: 3, name: 'Good' }, { n: 4, name: 'Easy' }] as const;
@@ -12,7 +11,7 @@ const GRADES = [{ n: 1, name: 'Forgot' }, { n: 2, name: 'Hard' }, { n: 3, name: 
     @if (failed()) {
       <p class="empty" role="alert">Review could not start. Reload this page. Your progress is safe.</p>
     } @else if (card(); as c) {
-      <section [class]="'table l-' + line()">
+      <section class="table">
         <p class="left">{{ queue().length }} to go</p>
         <h1 class="sr">Review</h1>
         <button #face type="button" class="card" [class.open]="open()" (click)="open.set(true)" [attr.aria-expanded]="open()">
@@ -45,7 +44,6 @@ export class Review {
   private readonly face = viewChild<ElementRef<HTMLElement>>('face');
   readonly queue = computed(() => this.store.due());
   readonly card = computed(() => this.queue()[0]);
-  readonly line = computed(() => LESSON.get(this.card()?.lesson ?? '')?.line ?? 'data');
 
   async grade(n: 1 | 2 | 3 | 4) {
     const c = this.card();
