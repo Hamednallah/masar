@@ -91,10 +91,10 @@ export const PATHS: Path[] = [
     level('Build', s('Rollouts and probes', 'k8s'), 'Config and secrets', 'Requests, limits, HPA', 'Ingress and Gateway API'),
     level('Strong', 'Scheduling', 'Network policies', 'Debugging a sick pod'),
   ] },
-  { id: 'cloud', name: 'Cloud architecture', goal: 'Survive a zone, explain the bill', levels: [
-    level('Start', s('Survive one zone', 'cloud'), 'Networks and subnets'),
-    level('Build', 'Identity and least privilege', 'Managed databases', 'Queues and functions', 'Storage and CDN'),
-    level('Strong', 'Backups and recovery', 'Cost and trade-offs'),
+  { id: 'cloud', name: 'Cloud architecture', goal: 'From your first server to a design you can defend', levels: [
+    level('Start', 'What the cloud is', 'Regions, zones and the bill', 'Your first server', 'Servers, containers, functions', 'Object, block and file storage', 'Networks and subnets', 'Who may do what: IAM'),
+    level('Build', 'Deploy a Spring Boot app', 'Managed databases', 'Load balancers and TLS', 'DNS and CDN', 'Queues and events', 'Secrets and configuration', 'Logs, metrics, alarms', s('Survive one zone', 'cloud')),
+    level('Strong', 'Infrastructure as code', 'Scaling under load', 'Backups and recovery', 'Cost and trade-offs', 'Design: a small product on AWS'),
   ] },
 ];
 export const ORDER = PATHS.flatMap(p => p.levels.flatMap(l => l.stops.flatMap(x => (x.id ? [x.id] : []))));

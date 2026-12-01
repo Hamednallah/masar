@@ -35,9 +35,10 @@ export class LessonPage {
     const l = this.lesson()!;
     return l.steps[Math.min(this.step(), l.steps.length - 1)];
   });
+  readonly active = computed(() => this.now().levers?.[this.lever() ?? -1]);
   readonly state = computed<SceneState>(() => {
-    const s = this.now(), k = this.lever();
-    return k === null ? s : { ...s, ...s.levers![k].set };
+    const s = this.now(), v = this.active();
+    return v ? { ...s, ...v.set } : s;
   });
   readonly question = computed(() => this.lesson()!.quiz[this.step() - this.lesson()!.steps.length]);
   readonly following = computed(() => LESSON.get(ORDER[ORDER.indexOf(this.id()) + 1] ?? ''));

@@ -38,6 +38,13 @@ it('a lever is released on the next step', () => {
   expect(c.lever()).toBeNull();
 });
 
+it('a lever press on a step without levers changes nothing', () => {
+  const l = LESSON.get('redis')!, c = open('redis').componentInstance;
+  c.go(l.steps.findIndex(s => !s.levers) || 1);
+  c.flip(0);
+  expect(c.state()).toBe(c.now());
+});
+
 it('arrow keys leave the code block alone', () => {
   const f = open('redis'), c = f.componentInstance;
   c.go(1);
