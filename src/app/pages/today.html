@@ -1,6 +1,6 @@
 <section class="bench">
   <div class="model">
-    <app-scene [lesson]="store.next()" [state]="preview()" [caption]="store.next().title" [paused]="paused()" />
+    @if (preview(); as v) { <app-scene [lesson]="v.lesson" [state]="v.state" [caption]="store.next().title" [paused]="paused()" /> }
     <button type="button" class="hold" (click)="paused.set(!paused())">{{ paused() ? 'Play' : 'Pause' }}</button>
   </div>
   <div class="side">

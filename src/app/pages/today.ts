@@ -1,6 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LESSONS, PATHS, PLANNED } from '../content/paths';
+import { CATALOG } from '../content/catalog';
+import { load } from '../content/load';
+import { PATHS, PLANNED } from '../content/paths';
 import { BLOCKS, PROMPTS, WEEKS } from '../content/plan';
 import { Store } from '../core/store';
 import { Scene } from '../scene/scene';
@@ -9,14 +11,16 @@ import { Scene } from '../scene/scene';
 export class Today {
   readonly store = inject(Store);
   readonly paused = signal(false);
-  readonly ready = LESSONS.length;
+  readonly ready = CATALOG.length;
   readonly planned = PLANNED;
   readonly words: Record<string, string> = { open: 'not started', next: 'next', done: 'finished', mastered: 'mastered' };
   readonly marks: Record<string, string> = { done: '\u2713', mastered: '\u2605', next: '\u25B8' };
-  readonly finished = computed(() => this.store.doneCount() === LESSONS.length);
+  readonly finished = computed(() => this.store.doneCount() === CATALOG.length);
+  private readonly loaded = resource({ params: () => this.store.next().path, loader: ({ params }) => load(params).catch(e => { console.error(`Could not load the content of ${params}.`, e); throw e; }) });
+  /** Empty until the next lesson's path has loaded, and when it fails to load. */
   readonly preview = computed(() => {
-    const steps = this.store.next().steps;
-    return steps.find(s => (s.flows?.length ?? 0) > 1) ?? steps[0];
+    const l = this.loaded.hasValue() ? this.loaded.value().lessons.find(x => x.id === this.store.next().id) : undefined;
+    return l && { lesson: l, state: l.steps.find(s => (s.flows?.length ?? 0) > 1) ?? l.steps[0] };
   });
   readonly blocks = computed(() => {
     const done = this.store.p().blocks[this.store.today()] ?? [];

@@ -9,7 +9,9 @@ nav a:hover { color: var(--ink); }
 nav a.on { color: var(--ink); background: var(--ground); }
 nav b { background: var(--go); color: #26100a; border-radius: 9px; padding: 0 8px; font-size: 0.85rem; }
 .ride { margin: 0 0 0 auto; color: var(--muted); font-weight: 550; }
-.warn { grid-row: 2; margin: 0; padding: 10px 30px; background: var(--wait); color: #33240a; font-weight: 700; }
+.notes { grid-row: 2; position: sticky; top: 0; z-index: 6; }
+.warn { margin: 0; padding: 10px 30px; background: var(--wait); color: #33240a; font-weight: 700; }
+.warn button { margin-left: 12px; min-height: 36px; padding: 0 16px; color: var(--ink); }
 main { grid-row: 3; min-width: 0; }
 @media (max-width: 720px) {
   header { height: 56px; padding: 0 16px; gap: 12px; }

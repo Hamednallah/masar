@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
-import { PACK, PATHS } from '../content/paths';
+import { RouterLink } from '@angular/router';
+import type { Loaded } from '../content/load';
+import { PATHS } from '../content/paths';
 import { Store } from '../core/store';
 
 const LEVELS = ['easy', 'mid', 'hard'] as const;
@@ -41,12 +42,12 @@ type LevelName = (typeof LEVELS)[number];
 })
 export class Interview {
   readonly id = input.required<string>();
+  readonly content = input<Loaded>();
   readonly store = inject(Store);
-  private readonly router = inject(Router);
   private readonly title = inject(Title);
   readonly levels = LEVELS;
   readonly level = signal<LevelName>('easy');
-  readonly pack = computed(() => PACK.get(this.id()));
+  readonly pack = computed(() => this.content()?.pack);
   readonly name = computed(() => PATHS.find(p => p.id === this.id())?.name ?? '');
   /** Open on the first question that is not solid yet. */
   readonly at = linkedSignal<unknown, number>({ source: () => [this.id(), this.level()], computation: () => Math.max(0, untracked(() => this.weakFrom(0))) });
@@ -60,8 +61,7 @@ export class Interview {
 
   constructor() {
     effect(() => {
-      if (!this.pack()?.interview.easy.length) this.router.navigateByUrl('/');
-      else this.title.setTitle(`${this.name()} interview | Masar`);
+      if (this.pack()) this.title.setTitle(`${this.name()} interview | Masar`);
     });
   }
   key(i: number) {

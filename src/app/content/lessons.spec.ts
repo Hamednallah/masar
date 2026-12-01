@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LESSON, LESSONS, ORDER, PATHS } from './paths';
+import { LESSON, LESSONS } from './all';
+import { ORDER, PATHS } from './paths';
 import { SceneState } from '../core/model';
 import { WEEKS } from './plan';
 
@@ -47,6 +48,13 @@ describe('lessons', () => {
 
   it('puts every lesson once on a path', () => {
     expect([...ORDER].sort()).toEqual([...LESSON.keys()].sort());
+  });
+
+  it('resolves a stop to its full lesson first, then the short one, and leaves planned stops without an id', () => {
+    const stop = (name: string) => PATHS.flatMap(p => p.levels.flatMap(l => l.stops)).find(s => s.name === name)!;
+    expect(stop('Signals, computed, effect')).toEqual({ name: 'Signals, computed, effect', slug: 'angular', id: 'angular-deep' });
+    expect(stop('Cache-aside')).toEqual({ name: 'Cache-aside', slug: 'redis', id: 'redis' });
+    expect(stop('Estimation')).toEqual({ name: 'Estimation', slug: 'estimation', id: undefined });
   });
 
   it('gives a path no two stops with the same name', () => {

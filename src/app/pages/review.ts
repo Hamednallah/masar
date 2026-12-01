@@ -1,5 +1,6 @@
-import { Component, ElementRef, afterNextRender, Injector, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, Injector, computed, inject, linkedSignal, resource, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { load } from '../content/load';
 import { CardState, Store } from '../core/store';
 
 const GRADES = [{ n: 1, name: 'Forgot' }, { n: 2, name: 'Hard' }, { n: 3, name: 'Good' }, { n: 4, name: 'Easy' }] as const;
@@ -8,15 +9,15 @@ const GRADES = [{ n: 1, name: 'Forgot' }, { n: 2, name: 'Hard' }, { n: 3, name: 
   selector: 'app-review',
   imports: [RouterLink],
   template: `
-    @if (failed()) {
+    @if (failed() || loaded.error()) {
       <p class="empty" role="alert">Review could not start. Reload this page. Your progress is safe.</p>
-    } @else if (card(); as c) {
+    } @else if (card()) {
       <section class="table">
         <p class="left">{{ queue().length }} to go</p>
         <h1 class="sr">Review</h1>
-        <button #face type="button" class="card" [class.open]="open()" (click)="open.set(true)" [attr.aria-expanded]="open()">
-          <span class="face">{{ c.q }}<small>Say the answer aloud, then turn the card</small></span>
-          <span class="face back" aria-live="polite">@if (open()) {<small>{{ c.q }}</small>{{ c.a }}}</span>
+        <button #face type="button" class="card" [class.open]="open()" [attr.aria-disabled]="!text()" (click)="turn()" [attr.aria-expanded]="open()">
+          <span class="face">@if (text(); as t) {{{ t.q }}<small>Say the answer aloud, then turn the card</small>} @else {Loading the card}</span>
+          <span class="face back" aria-live="polite">@if (open()) {<small>{{ text()?.q }}</small>{{ text()?.a }}}</span>
         </button>
         @if (open()) {
           <div class="grades" role="group" aria-label="How well did you know it?">
@@ -37,13 +38,23 @@ const GRADES = [{ n: 1, name: 'Forgot' }, { n: 2, name: 'Hard' }, { n: 3, name: 
 export class Review {
   readonly store = inject(Store);
   readonly grades = GRADES;
-  readonly open = signal(false);
   readonly busy = signal(false);
   readonly failed = signal(false);
   private readonly injector = inject(Injector);
   private readonly face = viewChild<ElementRef<HTMLElement>>('face');
   readonly queue = computed(() => this.store.due());
   readonly card = computed(() => this.queue()[0]);
+  readonly open = linkedSignal<string | undefined, boolean>({ source: () => this.card()?.id, computation: () => false });
+  readonly loaded = resource({ params: () => this.card()?.path, loader: ({ params }) => load(params).catch(e => { console.error(`Could not load the content of ${params}.`, e); throw e; }) });
+  /** Undefined while the card's path loads. */
+  readonly text = computed(() => {
+    const c = this.card(), m = this.loaded.hasValue() ? this.loaded.value() : undefined;
+    return c && m && (c.lesson ? m.lessons.find(l => l.id === c.lesson)?.cards : m.pack.must)?.find(x => x.id === c.card);
+  });
+
+  turn() {
+    if (this.text()) this.open.set(true);
+  }
 
   async grade(n: 1 | 2 | 3 | 4) {
     const c = this.card();

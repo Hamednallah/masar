@@ -1,7 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationError, NavigationSkipped, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { CATALOG } from './content/catalog';
 import { Store } from './core/store';
-import { LESSONS } from './content/paths';
 
 @Component({
   selector: 'app-root',
@@ -16,15 +18,29 @@ import { LESSONS } from './content/paths';
       </nav>
       <p class="ride">{{ store.doneCount() }} finished, {{ mastered() }} mastered</p>
     </header>
-    @if (store.saveFailed()) {
-      <p class="warn" role="alert">This browser is not saving your progress. Download a copy from Plan before you close it.</p>
-    }
+    <div class="notes">
+      @if (store.saveFailed()) {
+        <p class="warn" role="alert">This browser is not saving your progress. Download a copy from Plan before you close it.</p>
+      }
+      @if (lost()) {
+        <p class="warn" role="alert">That page did not load. Check your connection and reload. <button type="button" class="plain" (click)="reload()">Reload</button></p>
+      }
+    </div>
     <main><router-outlet /></main>
   `,
   styleUrl: './app.css',
 })
 export class App {
   readonly store = inject(Store);
-  readonly mastered = computed(() => LESSONS.filter(l => this.store.mastered(l.id)).length);
+  readonly mastered = computed(() => CATALOG.filter(l => this.store.mastered(l.id)).length);
   readonly due = computed(() => this.store.due().length);
+  /** From a failed navigation until the next one succeeds. */
+  readonly lost = toSignal(
+    inject(Router).events.pipe(filter(e => e instanceof NavigationError || e instanceof NavigationEnd || e instanceof NavigationSkipped), map(e => e instanceof NavigationError)),
+    { initialValue: false },
+  );
+
+  reload() {
+    location.reload();
+  }
 }

@@ -1,23 +1,24 @@
 import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
-import { LESSON, ORDER, PATH_OF } from '../content/paths';
-import { SceneState } from '../core/model';
+import { RouterLink } from '@angular/router';
+import type { Loaded } from '../content/load';
+import { BY_ID, ORDER, PATH_OF } from '../content/paths';
+import type { SceneState } from '../core/model';
 import { Store } from '../core/store';
 import { Scene } from '../scene/scene';
 
 @Component({ selector: 'app-lesson', imports: [Scene, RouterLink], templateUrl: './lesson.html', styleUrl: './lesson.css', host: { '(document:keydown)': 'key($event)' } })
 export class LessonPage {
   readonly id = input.required<string>();
+  readonly content = input<Loaded>();
   readonly store = inject(Store);
-  private readonly router = inject(Router);
   private readonly title = inject(Title);
   readonly scene = viewChild(Scene);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly injector = inject(Injector);
   readonly gated = computed(() => !!this.question() && this.picked() !== this.question().answer);
 
-  readonly lesson = computed(() => LESSON.get(this.id()));
+  readonly lesson = computed(() => this.content()?.lessons.find(l => l.id === this.id()));
   readonly path = computed(() => PATH_OF.get(this.id()));
   /** Steps, then one stop per question, then the last stop: master it. */
   readonly last = computed(() => {
@@ -41,13 +42,12 @@ export class LessonPage {
     return v ? { ...s, ...v.set } : s;
   });
   readonly question = computed(() => this.lesson()!.quiz[this.step() - this.lesson()!.steps.length]);
-  readonly following = computed(() => LESSON.get(ORDER[ORDER.indexOf(this.id()) + 1] ?? ''));
+  readonly following = computed(() => BY_ID.get(ORDER[ORDER.indexOf(this.id()) + 1] ?? ''));
 
   constructor() {
     effect(() => {
       const l = this.lesson();
-      if (!l) this.router.navigateByUrl('/');
-      else this.title.setTitle(`${l.title} | Masar`);
+      if (l) this.title.setTitle(`${l.title} | Masar`);
     });
   }
 
