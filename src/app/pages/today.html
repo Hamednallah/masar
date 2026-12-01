@@ -26,16 +26,19 @@
 </section>
 <section class="paths">
   <header><h2>Paths</h2><p>{{ ready }} of {{ planned }} lessons are ready. Empty pegs are planned.</p></header>
-  <ul>
-    @for (p of paths(); track p.id) {
-      <li>
-        <a [routerLink]="['/path', p.id]"><strong>{{ p.name }}</strong><span>{{ p.goal }}</span></a>
-        <div class="pegs">
-          @for (g of p.pegs; track g.name) {
-            @if (g.id) { <a [class]="'peg ' + g.state" [routerLink]="['/lesson', g.id]" [title]="g.name" [attr.aria-label]="g.name + ', ' + words[g.state]">{{ marks[g.state] }}</a> } @else { <i class="peg plan" [title]="g.name"></i> }
-          }
-        </div>
-      </li>
-    }
-  </ul>
+  @for (grp of paths(); track grp.optional) {
+    @if (grp.optional) { <h3>Optional, when you want them</h3><p class="note">They do not count in the plan.</p> }
+    <ul>
+      @for (p of grp.rows; track p.id) {
+        <li>
+          <a [routerLink]="['/path', p.id]"><strong>{{ p.name }}</strong><span>{{ p.goal }}</span></a>
+          <div class="pegs">
+            @for (g of p.pegs; track g.name) {
+              @if (g.id) { <a [class]="'peg ' + g.state" [routerLink]="['/lesson', g.id]" [title]="g.name" [attr.aria-label]="g.name + ', ' + words[g.state]">{{ marks[g.state] }}</a> } @else { <i class="peg plan" [title]="g.name"></i> }
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
 </section>

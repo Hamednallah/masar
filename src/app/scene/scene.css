@@ -19,14 +19,6 @@ g, .node { transition: opacity 0.35s; }
 .node.off .part { transform: translateY(-46px) scale(0.85); }
 .hot .part { transform: translateY(-5px); }
 .down .part { transform: rotate(-7deg); filter: grayscale(1) brightness(0.72); }
-.b.t { fill: #fbfcf9; } .b.l { fill: #d3dcd8; } .b.r { fill: #b3c1bc; }
-.g.t { fill: #47595c; } .g.l { fill: #2c3a3d; } .g.r { fill: #202c2f; }
-.a.t { fill: #ff8a4c; } .a.l { fill: #f2642a; } .a.r { fill: #cf4b17; }
-.x.t { fill: #c3c9c5; } .x.l { fill: #98a19c; } .x.r { fill: #7c8681; }
-.glass { fill: #10262b; } .key { fill: #5d7174; } .vent { fill: #8fa19c; } .faint { fill: #4e7479; } .face { fill: #c6d1cd; } .belt { fill: #18252a; } .slot { fill: #3c4d50; } .slotr { fill: #2c393c; } .hole { fill: #0f181a; }
-.lamp.ok { fill: #49dba0; } .lamp.go { fill: #ff8a4c; }
-.shackle, .hand { fill: none; stroke: #2c3a3d; stroke-width: 7; stroke-linecap: round; }
-.hand { stroke-width: 4; }
 text { text-anchor: middle; }
 .plate { fill: var(--mat-r); }
 .label { font-size: 18px; font-weight: 650; fill: #fff; }

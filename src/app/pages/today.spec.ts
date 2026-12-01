@@ -1,6 +1,8 @@
+import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CATALOG } from '../content/catalog';
 import { BY_ID, ORDER } from '../content/paths';
 import { EMPTY, Store } from '../core/store';
 import { Today } from './today';
@@ -52,4 +54,48 @@ it('still shows the lesson and its hook, without a preview, when its path does n
   expect(text(el, 'h1 + p')).toBe('Start from zero. By the end you can build a counter and say why the page changes.');
   expect(el.querySelector('app-scene')).toBeNull();
   expect(log).toHaveBeenCalledWith('Could not load the content of gone.', expect.objectContaining({ message: 'unknown path gone' }));
+});
+
+describe('paths', () => {
+  const list = (f: ComponentFixture<Today>) => [...(f.nativeElement as HTMLElement).querySelectorAll('.paths ul')].map((ul) => [...ul.querySelectorAll(':scope > li > a > strong')].map((e) => e.textContent));
+
+  it('lists the core paths first, then the optional ones under their own heading and note', () => {
+    const f = TestBed.createComponent(Today);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(list(f)).toEqual([
+      ['Angular', 'JPA and Hibernate', 'Databases', 'Redis', 'Messaging', 'Microservices', 'System design', 'Node, Express, NestJS', 'Kubernetes', 'Cloud architecture'],
+      ['Java', 'Spring Boot', 'JavaScript', 'TypeScript', 'Node.js in depth'],
+    ]);
+    const heading = el.querySelector('.paths h3')!;
+    expect(heading.textContent).toBe('Optional, when you want them');
+    expect(heading.nextElementSibling!.textContent).toBe('They do not count in the plan.');
+    expect(heading.nextElementSibling!.nextElementSibling!.tagName).toBe('UL');
+  });
+
+  it('counts the lessons that are ready and planned in core paths only', () => {
+    const row = { ...BY_ID.get('cap')!, id: 'opt-stub', path: 'java' };
+    CATALOG.push(row); BY_ID.set(row.id, row); ORDER.push(row.id);
+    try {
+      const f = TestBed.createComponent(Today);
+      f.detectChanges();
+      expect(text(f.nativeElement, '.paths header p')).toBe('69 of 139 lessons are ready. Empty pegs are planned.');
+    } finally {
+      CATALOG.pop(); BY_ID.delete(row.id); ORDER.pop();
+    }
+  });
+
+  it('offers the next optional lesson once every core lesson is finished', () => {
+    const row = { ...BY_ID.get('cap')!, id: 'opt-stub', path: 'java' };
+    CATALOG.push(row); BY_ID.set(row.id, row); ORDER.push(row.id);
+    try {
+      TestBed.inject(Store).p.set({ ...EMPTY, done: Object.fromEntries(ORDER.slice(0, -1).map((id) => [id, '2026-12-01T10:00:00.000Z'])) });
+      const f = TestBed.createComponent(Today);
+      f.detectChanges();
+      expect(text(f.nativeElement, 'h1')).toBe('CAP, then PACELC');
+      expect(f.nativeElement.querySelector('a.go').getAttribute('href')).toContain('/lesson/opt-stub');
+    } finally {
+      CATALOG.pop(); BY_ID.delete(row.id); ORDER.pop();
+    }
+  });
 });

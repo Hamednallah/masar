@@ -59,4 +59,29 @@ export const PARTS: Record<Kind, Shape[]> = {
   signal: [...cyl(0, 0, 0, 0.6, 0.14, 'g'), ...cyl(0, 0, 0.14, 0.16, 0.5, 'b'), ...cyl(0, 0, 0.64, 0.4, 0.14, 'g'), ...cyl(0, 0, 0.78, 0.34, 0.3, 'a'), ...cyl(0, 0, 1.08, 0.16, 0.1, 'b')],
   person: [...cyl(0, 0, 0, 0.5, 0.12, 'g'), ...cyl(0, 0, 0.12, 0.34, 0.78, 'b'), ...cyl(0, 0, 0.9, 0.14, 0.12, 'g'), { c: 'a t', d: 'M-13 -46A13 13 0 1 1 13 -46A13 13 0 1 1 -13 -46Z' }],
 };
+/** What each part means, for the key under the bench. */
+export const NAMES: Record<Kind, string> = {
+  client: 'Device or client program',
+  svc: 'Service',
+  db: 'Database',
+  cache: 'Memory or cache',
+  queue: 'Queue',
+  log: 'Log, read in order',
+  worker: 'Worker',
+  lock: 'Lock or guard',
+  doc: 'File, code or record',
+  node: 'Server',
+  pod: 'Pod',
+  lb: 'Router or balancer',
+  flag: 'Rule or setting',
+  clock: 'Clock',
+  bin: 'Discarded',
+  table: 'Table',
+  index: 'Index',
+  ext: 'System someone else owns',
+  session: 'Session or query',
+  page: 'Screen or component',
+  signal: 'Signal',
+  person: 'Person',
+};
 export const PARCEL: Shape[] = box(-0.31, -0.31, 0.1, 0.62, 0.62, 0.56, 'p');

@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { LESSON } from '../content/all';
 import { load } from '../content/load';
 import { PATH_OF } from '../content/paths';
+import { NAMES, PARTS } from '../scene/parts';
 import { LessonPage } from './lesson';
 
 beforeEach(() => {
@@ -65,4 +66,19 @@ it('shows nothing, and does not leave the page, while the id and the content are
   f.componentRef.setInput('content', await load('design'));
   f.detectChanges();
   expect(f.nativeElement.querySelector('h1').textContent).toContain('CAP, then PACELC');
+});
+
+it('lists the kinds of the bench in a closed key under it, once each, with a text name and a hidden drawing', async () => {
+  const el: HTMLElement = (await open('deadlocks-and-lock-waits')).nativeElement;
+  const key = el.querySelector<HTMLDetailsElement>('section.stage > details.legend')!;
+  expect(key.open).toBe(false);
+  expect(key.querySelector('summary')!.textContent).toBe('Key');
+  expect(el.querySelector('section.stage')!.lastElementChild).toBe(key);
+  const items = [...key.querySelectorAll('li')];
+  expect(items.map(li => li.textContent!.trim())).toEqual(['Session or query', 'Table', 'Worker']);
+  expect(items.every(li => li.querySelector('svg')!.getAttribute('aria-hidden') === 'true' && li.querySelectorAll('svg path').length > 3)).toBe(true);
+});
+
+it('names every kind that has a part', () => {
+  expect(Object.keys(NAMES).sort()).toEqual(Object.keys(PARTS).sort());
 });

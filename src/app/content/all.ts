@@ -8,8 +8,13 @@ import * as design from './load/design';
 import * as node from './load/node';
 import * as k8s from './load/k8s';
 import * as cloud from './load/cloud';
+import * as java from './load/java';
+import * as spring from './load/spring';
+import * as js from './load/js';
+import * as ts from './load/ts';
+import * as nodejs from './load/nodejs';
 
-const MODULES = [angular, jpa, db, redis, msg, micro, design, node, k8s, cloud];
+const MODULES = [angular, jpa, db, redis, msg, micro, design, node, k8s, cloud, java, spring, js, ts, nodejs];
 const ALL = [...new Map(MODULES.flatMap(m => m.lessons).map(l => [l.id, l])).values()];
 /** A full lesson replaces the short one it grew from. */
 export const LESSONS = ALL.filter(l => !ALL.some(x => x.id === `${l.id}-deep`));

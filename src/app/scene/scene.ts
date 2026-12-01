@@ -9,7 +9,7 @@ const ground = (n: Pt): Pt => ({ x: (n.x - 300) / 39, y: (n.y - 225) / 39 });
 const flat = (p: Pt) => P(p.x, p.y);
 interface View { x: number; y: number; w: number; h: number }
 
-@Component({ selector: 'app-scene', templateUrl: './scene.html', styleUrl: './scene.css' })
+@Component({ selector: 'app-scene', templateUrl: './scene.html', styleUrls: ['./scene.css', './parts.css'] })
 export class Scene {
   readonly lesson = input.required<Lesson>();
   readonly state = input.required<SceneState>();

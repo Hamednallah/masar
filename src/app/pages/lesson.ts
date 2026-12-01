@@ -5,9 +5,10 @@ import type { Loaded } from '../content/load';
 import { BY_ID, ORDER, PATH_OF } from '../content/paths';
 import type { SceneState } from '../core/model';
 import { Store } from '../core/store';
+import { NAMES, PARTS } from '../scene/parts';
 import { Scene } from '../scene/scene';
 
-@Component({ selector: 'app-lesson', imports: [Scene, RouterLink], templateUrl: './lesson.html', styleUrl: './lesson.css', host: { '(document:keydown)': 'key($event)' } })
+@Component({ selector: 'app-lesson', imports: [Scene, RouterLink], templateUrl: './lesson.html', styleUrls: ['./lesson.css', '../scene/parts.css'], host: { '(document:keydown)': 'key($event)' } })
 export class LessonPage {
   readonly id = input.required<string>();
   readonly content = input<Loaded>();
@@ -18,7 +19,10 @@ export class LessonPage {
   private readonly injector = inject(Injector);
   readonly gated = computed(() => !!this.question() && this.picked() !== this.question().answer);
 
+  readonly parts = PARTS;
+  readonly names = NAMES;
   readonly lesson = computed(() => this.content()?.lessons.find(l => l.id === this.id()));
+  readonly kinds = computed(() => [...new Set(this.lesson()?.nodes.map(n => n.kind))]);
   readonly path = computed(() => PATH_OF.get(this.id()));
   /** Steps, then one stop per question, then the last stop: master it. */
   readonly last = computed(() => {
