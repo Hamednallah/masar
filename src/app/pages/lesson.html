@@ -25,6 +25,10 @@
           }
         </div>
       }
+      <details class="legend">
+        <summary>Key</summary>
+        <ul>@for (k of kinds(); track k) { <li><svg viewBox="-56 -80 112 112" aria-hidden="true">@for (s of parts[k]; track $index) { <path [attr.class]="s.c" [attr.d]="s.d" /> }</svg><span>{{ names[k] }}</span></li> }</ul>
+      </details>
     </section>
     <section class="text">
       @if (step() < l.steps.length) {

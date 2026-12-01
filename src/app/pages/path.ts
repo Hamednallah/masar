@@ -12,7 +12,7 @@ import { Store } from '../core/store';
     @if (path(); as p) {
       <div class="page">
         <h1>{{ p.name }}</h1>
-        <p class="goal">{{ p.goal }}</p>
+        <p class="goal">{{ p.goal }}@if (p.optional) { <b class="opt">Optional</b> }</p>
         @if (pack(); as k) {
           <section>
             <h2>First</h2>

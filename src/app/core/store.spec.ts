@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefaultScheduler, Rating } from 'ts-fsrs';
 import { EMPTY, KEY, Store, parse } from './store';
 import { LESSON } from '../content/all';
-import { ORDER } from '../content/paths';
+import { CATALOG } from '../content/catalog';
+import { BY_ID, ORDER } from '../content/paths';
 
 const full = { stability: 3, stabilityFast: 2, difficulty: 3, state: 2, scheduleStatus: 'review', cardId: 'x', reps: 1, lapses: 0, scheduledDays: 4, learningStep: 0, dueAt: '2026-12-05T00:00:00.000Z', lastReviewAt: '2026-12-01T00:00:00.000Z' };
 const file = (cards: object) => JSON.stringify({ version: 1, cards });
@@ -91,6 +92,27 @@ describe('next lesson', () => {
     expect(store.next().id).toBe('ng-typescript');
     ORDER.forEach(id => store.finish(id));
     expect(store.next().id).toBe('ng-component');
+  });
+
+  describe('with an optional lesson at the end of the order', () => {
+    // No optional path has a lesson yet, so one stands in for it.
+    const row = { ...BY_ID.get('cap')!, id: 'opt-stub', path: 'java' };
+    const core = [...ORDER];
+    beforeEach(() => { CATALOG.push(row); BY_ID.set(row.id, row); ORDER.push(row.id); });
+    afterEach(() => { CATALOG.pop(); BY_ID.delete(row.id); ORDER.pop(); });
+
+    it('skips it while a core lesson is open', () => {
+      const store = TestBed.inject(Store);
+      core.slice(0, -1).forEach(id => store.finish(id));
+      expect(store.next().id).toBe(core.at(-1));
+    });
+    it('reaches it once every core lesson is finished, then wraps to the start', () => {
+      const store = TestBed.inject(Store);
+      core.forEach(id => store.finish(id));
+      expect(store.next().id).toBe('opt-stub');
+      store.finish('opt-stub');
+      expect(store.next().id).toBe(core[0]);
+    });
   });
 });
 

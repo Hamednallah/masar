@@ -1,8 +1,8 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CATALOG } from '../content/catalog';
 import { load } from '../content/load';
-import { PATHS, PLANNED } from '../content/paths';
+import { CATALOG } from '../content/catalog';
+import { CORE_ORDER, PATHS, PLANNED } from '../content/paths';
 import { BLOCKS, PROMPTS, WEEKS } from '../content/plan';
 import { Store } from '../core/store';
 import { Scene } from '../scene/scene';
@@ -11,7 +11,7 @@ import { Scene } from '../scene/scene';
 export class Today {
   readonly store = inject(Store);
   readonly paused = signal(false);
-  readonly ready = CATALOG.length;
+  readonly ready = CORE_ORDER.length;
   readonly planned = PLANNED;
   readonly words: Record<string, string> = { open: 'not started', next: 'next', done: 'finished', mastered: 'mastered' };
   readonly marks: Record<string, string> = { done: '\u2713', mastered: '\u2605', next: '\u25B8' };
@@ -39,9 +39,10 @@ export class Today {
   });
   readonly paths = computed(() => {
     const done = this.store.p().done, next = this.store.next().id;
-    return PATHS.map(p => ({
+    const rows = PATHS.map(p => ({
       ...p,
       pegs: p.levels.flatMap(l => l.stops.map(s => ({ ...s, state: !s.id ? 'plan' : this.store.mastered(s.id) ? 'mastered' : done[s.id] ? 'done' : s.id === next ? 'next' : 'open' }))),
     }));
+    return [{ optional: false, rows: rows.filter(p => !p.optional) }, { optional: true, rows: rows.filter(p => p.optional) }];
   });
 }

@@ -81,4 +81,9 @@ export const PACK_META = [
   { path: 'node', must: [] },
   { path: 'k8s', must: [] },
   { path: 'cloud', must: [] },
+  { path: 'java', must: [] },
+  { path: 'spring', must: [] },
+  { path: 'js', must: [] },
+  { path: 'ts', must: [] },
+  { path: 'nodejs', must: [] },
 ];

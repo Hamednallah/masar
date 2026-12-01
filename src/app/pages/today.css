@@ -16,6 +16,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .done span { opacity: 0.55; }
 .paths { background: var(--panel); padding: 46px max(30px, calc((100vw - 1180px) / 2)) 70px; }
 .paths header { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.paths h3 { margin: 40px 0 4px; font-size: 1.4rem; font-weight: 800; } .paths .note { margin: 0 0 10px; color: var(--muted); }
 .paths header h2 { font-size: 1.9rem; font-weight: 800; } .paths header p { margin: 0; color: var(--muted); }
 .paths li { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 30px; align-items: center; padding: 12px 0; }
 .paths li > a { text-decoration: none; border-radius: 10px; }
