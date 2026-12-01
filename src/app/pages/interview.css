@@ -1,0 +1,11 @@
+.page { max-width: 860px; margin: 0 auto; padding: 36px 28px 60px; }
+.back a { color: var(--muted); text-decoration: none; font-family: var(--sign-font); font-weight: 600; }
+.levels { display: flex; gap: 12px; margin: 14px 0 40px; } .levels .plain { gap: 8px; text-transform: capitalize; } .levels small { color: var(--muted); font-size: 0.85rem; }
+.levels [aria-pressed='true'] { background: var(--deep); color: #eaf4f1; box-shadow: 0 5px 0 #0a1a1d; } .levels [aria-pressed='true'] small { color: #a9c6c0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.9rem); font-weight: 800; min-height: 3.2em; }
+.hint { color: var(--muted); font-size: 1.1rem; margin: 20px 0 24px; }
+.answer { font-size: 1.22rem; line-height: 1.6; background: var(--panel); border-radius: 18px; padding: 24px 28px; margin: 22px 0; animation: arrive 0.3s ease-out; }
+.grades { display: flex; gap: 12px; flex-wrap: wrap; } .grades .plain { flex: 1; } .g1 { box-shadow: 0 5px 0 var(--bad); } .g2 { box-shadow: 0 5px 0 var(--wait); } .g3 { box-shadow: 0 5px 0 var(--ok); }
+.rail { list-style: none; margin: 44px 0 0; padding: 0; display: flex; gap: 7px; } .rail li { flex: 1; }
+.rail button { width: 100%; height: 18px; border: 0; border-radius: 8px; padding: 0; background: var(--rail); }
+.s1 button { background: var(--bad); } .s2 button { background: var(--wait); } .s3 button { background: var(--ok); } .here button { outline: 3px solid var(--go); outline-offset: 2px; }

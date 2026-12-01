@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
-import { LESSONS, LESSON, ORDER } from '../content/paths';
+import { LESSONS, LESSON, ORDER, PACKS } from '../content/paths';
 import { Card } from './model';
 
 const NUMBERS = ['stability', 'stabilityFast', 'difficulty', 'state', 'reps', 'lapses', 'scheduledDays', 'learningStep'] as const;
@@ -12,9 +12,13 @@ export interface Progress {
   blocks: Record<string, string[]>;
   said: Record<string, true>;
   drilled: Record<string, true>;
+  /** Paths whose must-know facts are in the review deck. */
+  learn: Record<string, true>;
+  /** Interview answers: 1 missed, 2 shaky, 3 solid. */
+  asked: Record<string, number>;
   cards: Record<string, CardState>;
 }
-export const EMPTY: Progress = { version: 1, done: {}, at: {}, tasks: {}, blocks: {}, said: {}, drilled: {}, cards: {} };
+export const EMPTY: Progress = { version: 1, done: {}, at: {}, tasks: {}, blocks: {}, said: {}, drilled: {}, learn: {}, asked: {}, cards: {} };
 export const KEY = 'masar:progress';
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const keep = <T>(v: unknown, ok: (x: unknown) => boolean) =>
@@ -40,13 +44,15 @@ export function parse(text: string): Progress {
     blocks: keep<string[]>(raw['blocks'], x => Array.isArray(x) && x.every(s => typeof s === 'string')),
     said: keep<true>(raw['said'], x => x === true),
     drilled: keep<true>(raw['drilled'], x => x === true),
+    learn: keep<true>(raw['learn'], x => x === true),
+    asked: keep<number>(raw['asked'], x => x === 1 || x === 2 || x === 3),
     cards: Object.fromEntries(Object.entries(obj(raw['cards']) ? raw['cards'] : {}).flatMap(([k, x]) => { const c = card(x); return c ? [[k, c]] : []; })),
   };
 }
 
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export interface Deck extends Card { id: string; lesson: string }
+export type Deck = Card;
 
 @Injectable({ providedIn: 'root' })
 export class Store {
@@ -57,9 +63,10 @@ export class Store {
 
   readonly doneCount = computed(() => LESSONS.filter(l => this.p().done[l.id]).length);
   readonly next = computed(() => LESSON.get(ORDER.find(id => !this.p().done[id]) ?? ORDER[0])!);
-  readonly deck = computed<Deck[]>(() =>
-    LESSONS.filter(l => this.p().done[l.id]).flatMap(l => l.cards.map(c => ({ ...c, id: `${l.id}:${c.id}`, lesson: l.id }))),
-  );
+  readonly deck = computed<Deck[]>(() => [
+    ...LESSONS.filter(l => this.p().done[l.id]).flatMap(l => l.cards.map(c => ({ ...c, id: `${l.id}:${c.id}` }))),
+    ...PACKS.filter(k => this.p().learn[k.path]).flatMap(k => k.must.map(c => ({ ...c, id: `must-${k.path}:${c.id}` }))),
+  ]);
 
   constructor() {
     effect(() => {
@@ -104,7 +111,10 @@ export class Store {
   stand(id: string, step: number) {
     this.p.update(p => ({ ...p, at: { ...p.at, [id]: step } }));
   }
-  toggle(list: 'tasks' | 'said' | 'drilled', id: string) {
+  grade(id: string, n: 1 | 2 | 3) {
+    this.p.update(p => ({ ...p, asked: { ...p.asked, [id]: n } }));
+  }
+  toggle(list: 'tasks' | 'said' | 'drilled' | 'learn', id: string) {
     this.p.update(p => {
       const { [id]: was, ...rest } = p[list];
       return { ...p, [list]: was ? rest : { ...p[list], [id]: true } };
