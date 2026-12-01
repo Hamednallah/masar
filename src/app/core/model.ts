@@ -44,3 +44,15 @@ export interface Lesson {
   cards: Card[];
   sources: { label: string; url: string }[];
 }
+
+export interface Qa { q: string; a: string }
+/** What a path opens with and what it ends with. */
+export interface Pack {
+  path: string;
+  intro: string[];
+  terms: { term: string; def: string }[];
+  /** To memorise. Becomes review cards. */
+  must: Card[];
+  interview: { easy: Qa[]; mid: Qa[]; hard: Qa[] };
+  sources: { label: string; url: string }[];
+}
