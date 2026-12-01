@@ -1,33 +1,41 @@
-import { Kind, Lesson } from '../core/model';
+import { Kind, Lesson, Pack } from '../core/model';
+import { PACK_ANGULAR } from './packs/angular';
+import { PACK_JPA } from './packs/jpa';
 import { ANGULAR } from './angular';
+import { NG_BUILD } from './angular-build';
+import { NG_START } from './angular-start';
 import { DATA } from './data';
+import { JPA } from './jpa';
 import { MESSAGING } from './messaging';
 import { PLATFORM } from './platform';
 import { REDIS } from './redis';
 import { SYSTEMS } from './systems';
 import { WEB } from './web';
 
-export const LESSONS: Lesson[] = [...ANGULAR, ...DATA, ...REDIS, ...MESSAGING, ...SYSTEMS, ...PLATFORM, ...WEB];
+export const LESSONS: Lesson[] = [...ANGULAR, ...NG_START, ...NG_BUILD, ...JPA, ...DATA, ...REDIS, ...MESSAGING, ...SYSTEMS, ...PLATFORM, ...WEB];
 export const LESSON = new Map(LESSONS.map(l => [l.id, l]));
+export const PACKS: Pack[] = [PACK_ANGULAR, PACK_JPA];
+export const PACK = new Map(PACKS.map(p => [p.path, p]));
 
 export interface Stop { name: string; id?: string }
 export interface Level { name: string; stops: Stop[] }
 export interface Path { id: string; name: string; goal: string; kind: Kind; levels: Level[] }
 
-const s = (name: string, id?: string): Stop => ({ name, id });
+/** An id without a lesson yet is a planned stop. */
+const s = (name: string, id?: string): Stop => ({ name, id: id && LESSON.has(id) ? id : undefined });
 const level = (name: string, ...stops: (Stop | string)[]): Level => ({ name, stops: stops.map(x => (typeof x === 'string' ? s(x) : x)) });
 
 /** A stop with an id has a lesson. The others are the plan. */
 export const PATHS: Path[] = [
   { id: 'angular', name: 'Angular', kind: 'doc', goal: 'From zero to shipping a real app', levels: [
-    level('Start', s('Your first component', 'ng-component'), 'The TypeScript you need', 'Templates and control flow', 'Inputs, outputs and model', s('Signals, computed, effect', 'angular'), 'Styling and layout'),
-    level('Build', 'Services and injection', 'Routing and parameters', 'HttpClient and observables', 'httpResource', 'Signal Forms', 'Validation and errors', 'Interceptors and login', 'Guards and lazy routes'),
+    level('Start', s('Your first component', 'ng-component'), s('The TypeScript you need', 'ng-typescript'), s('Templates and control flow', 'ng-templates'), s('Inputs, outputs and model', 'ng-inputs'), s('Signals, computed, effect', 'angular'), s('Styling and layout', 'ng-styles')),
+    level('Build', s('Services and injection', 'ng-services'), s('Routing and parameters', 'ng-routing'), s('HttpClient and observables', 'ng-http'), s('httpResource', 'ng-resource'), s('Signal Forms', 'ng-forms'), s('Validation and errors', 'ng-validation'), s('Interceptors and login', 'ng-login'), s('Guards and lazy routes', 'ng-guards')),
     level('Strong', 'RxJS you really use', 'State in a larger app', 'Change detection inside', 'Performance and @defer', 'Testing components', 'Arabic, RTL and accessibility', 'Build and deploy', 'Migrating old Angular'),
   ] },
   { id: 'jpa', name: 'JPA and Hibernate', kind: 'svc', goal: 'Predict every query before it runs', levels: [
-    level('Start', 'Entities and the persistence context', 'Entity states and flush', 'Mapping relations'),
-    level('Build', s('N+1', 'n-plus-one'), 'Fetch plans and projections', '@Transactional and its traps', 'Optimistic and pessimistic locks'),
-    level('Strong', 'Batching and bulk writes', 'Second-level cache', 'Reading Hibernate SQL and statistics'),
+    level('Start', s('Entities and the persistence context', 'jpa-context'), s('Entity states and flush', 'jpa-states'), s('Mapping relations', 'jpa-mapping')),
+    level('Build', s('N+1', 'n-plus-one'), s('Fetch plans and projections', 'jpa-fetch'), s('@Transactional and its traps', 'jpa-tx'), s('Optimistic and pessimistic locks', 'jpa-locks')),
+    level('Strong', s('Batching and bulk writes', 'jpa-batch'), s('Second-level cache', 'jpa-cache'), s('Reading Hibernate SQL and statistics', 'jpa-stats')),
   ] },
   { id: 'db', name: 'Databases', kind: 'db', goal: 'Design it, tune it, defend it', levels: [
     level('Start', 'Modelling and normal forms', 'Keys and constraints', 'Migrations without downtime'),
