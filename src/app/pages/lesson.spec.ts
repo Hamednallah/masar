@@ -1,0 +1,47 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { LESSON } from '../content/paths';
+import { LessonPage } from './lesson';
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+});
+function open(id: string) {
+  const f = TestBed.createComponent(LessonPage);
+  f.componentRef.setInput('id', id);
+  f.detectChanges();
+  return f;
+}
+
+it('a wrong or missing answer does not pass the gate', () => {
+  const l = LESSON.get('redis')!, c = open('redis').componentInstance;
+  c.go(l.steps.length);
+  c.go(l.steps.length + 1);
+  expect(c.step()).toBe(l.steps.length);
+  c.pick((l.quiz[0].answer + 1) % l.quiz[0].options.length);
+  c.go(l.steps.length + 1);
+  expect(c.step()).toBe(l.steps.length);
+  c.pick(l.quiz[0].answer);
+  c.go(l.steps.length + 1);
+  expect(c.step()).toBe(l.steps.length + 1);
+});
+
+it('a lever is released on the next step', () => {
+  const l = LESSON.get('redis')!, c = open('redis').componentInstance;
+  c.go(l.steps.findIndex(s => s.levers));
+  c.flip(0);
+  expect(c.state()).not.toBe(c.now());
+  c.go(c.step() + 1);
+  expect(c.lever()).toBeNull();
+});
+
+it('arrow keys leave the code block alone', () => {
+  const f = open('redis'), c = f.componentInstance;
+  c.go(1);
+  f.detectChanges();
+  f.nativeElement.querySelector('pre').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  expect(c.step()).toBe(1);
+});

@@ -1,8 +1,9 @@
 export interface Pt { x: number; y: number }
 
-/** Along the long axis first, then across: one corner at most. */
+/** Along the long axis first, then across: one corner, and the same road in both directions. */
 export function route(a: Pt, b: Pt): Pt[] {
   if (a.x === b.x || a.y === b.y) return [a, b];
+  if (a.x > b.x) return route(b, a).reverse();
   return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? [a, { x: b.x, y: a.y }, b] : [a, { x: a.x, y: b.y }, b];
 }
 

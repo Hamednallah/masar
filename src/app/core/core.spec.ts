@@ -7,6 +7,11 @@ describe('route', () => {
     expect(route({ x: 0, y: 0 }, { x: 300, y: 100 })).toEqual([{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 100 }]);
     expect(route({ x: 0, y: 0 }, { x: 10, y: 100 })).toEqual([{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 10, y: 100 }]);
   });
+  it('uses the same road in both directions', () => {
+    const a = { x: 10, y: 80 }, b = { x: 260, y: 300 }, c = { x: 260, y: 20 };
+    expect(route(b, a)).toEqual([...route(a, b)].reverse());
+    expect(route(c, a)).toEqual([...route(a, c)].reverse());
+  });
   it('is straight when the stations line up', () => {
     expect(route({ x: 0, y: 5 }, { x: 9, y: 5 })).toHaveLength(2);
   });

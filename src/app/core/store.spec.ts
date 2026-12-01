@@ -52,6 +52,17 @@ it('a card becomes due while the app stays open', () => {
   expect(store.due().map(c => c.id)).toContain(id);
 });
 
+it('a lesson is mastered only after questions, speaking and building', () => {
+  const store = TestBed.inject(Store);
+  expect(store.mastered('cap')).toBe(false);
+  store.finish('cap');
+  store.toggle('said', 'cap');
+  expect(store.mastered('cap')).toBe(false);
+  store.toggle('drilled', 'cap');
+  expect(store.mastered('cap')).toBe(true);
+  expect(parse(JSON.stringify(store.p()))).toEqual(store.p());
+});
+
 it('keeps a copy of stored progress it cannot read', () => {
   localStorage.setItem(KEY, '{"version":2,"done":{}}');
   TestBed.inject(Store);

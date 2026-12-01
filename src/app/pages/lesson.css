@@ -16,7 +16,7 @@ h1 a { display: block; font-size: 1rem; font-weight: 550; font-stretch: 100%; le
 .lever { flex: 1 1 220px; display: flex; align-items: center; gap: 16px; min-height: 64px; border: 0; border-radius: 16px; padding: 10px 20px 10px 14px; background: var(--deep); color: #eaf4f1; font-family: var(--sign-font); font-weight: 650; font-size: 1.08rem; text-align: left; box-shadow: 0 5px 0 #0a1a1d; }
 .lever i { flex: none; position: relative; width: 70px; height: 40px; border-radius: 12px; background: #07161a; box-shadow: inset 0 3px 6px #000a; }
 .lever i::after { content: ''; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(#fff, #c3cfcb); transition: transform 0.24s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.2s; }
-.lever[aria-checked='true'] i::after { transform: translateX(30px); background: linear-gradient(#ffa06b, #f2642a); }
+.lever[aria-pressed='true'] i::after { transform: translateX(30px); background: linear-gradient(#ffa06b, #f2642a); }
 .text { padding: 34px 40px 18px 26px; display: flex; flex-direction: column; overflow: auto; }
 .say { animation: arrive 0.3s ease-out; }
 h2 { font-size: clamp(1.65rem, 2.5vw, 2.3rem); font-weight: 800; margin-bottom: 16px; }
@@ -33,7 +33,8 @@ details { margin: 0 0 14px; } summary { cursor: pointer; font-family: var(--sign
 .why { min-height: 3em; }
 .check { display: flex; gap: 14px; padding: 12px 0; cursor: pointer; } .check input { flex: none; width: 26px; height: 26px; accent-color: var(--ok); } .check strong { display: block; font-family: var(--sign-font); }
 .done { margin: 0 0 14px 22px; padding-left: 20px; color: var(--muted); }
-.move { display: flex; gap: 14px; margin: 16px 0 6px; } .move .go { flex: 1; text-align: center; } .go:disabled { opacity: 0.45; cursor: default; }
+.move { display: flex; gap: 14px; margin: 16px 0 6px; } .move .go { flex: 1; text-align: center; } .go[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+h2:focus { outline: none; box-shadow: none; }
 .sources { margin-top: auto; padding-top: 16px; color: var(--muted); font-size: 0.95rem; } .sources ul { margin: 4px 0 0; padding-left: 20px; }
 .rail { grid-column: 1 / -1; list-style: none; margin: 0; padding: 10px 30px 18px; display: flex; gap: 7px; }
 .rail li { flex: 1; } .rail li.q { flex: 0 0 26px; }

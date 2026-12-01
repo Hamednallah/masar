@@ -28,6 +28,7 @@ describe('lessons', () => {
     }
     expect(l.quiz.length).toBeGreaterThanOrEqual(1);
     for (const q of l.quiz) expect(q.options[q.answer], q.q).toBeTruthy();
+    expect(!!l.explain, 'explain and drill come together').toBe(!!l.drill);
     expect(l.cards.length).toBeGreaterThanOrEqual(2);
     expect(new Set(l.cards.map(c => c.id)).size).toBe(l.cards.length);
     expect(l.sources.length).toBeGreaterThanOrEqual(1);

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LESSONS, PATHS, PLANNED } from '../content/paths';
 import { BLOCKS, PROMPTS, WEEKS } from '../content/plan';
@@ -8,8 +8,11 @@ import { Scene } from '../scene/scene';
 @Component({ selector: 'app-today', imports: [RouterLink, Scene], templateUrl: './today.html', styleUrl: './today.css' })
 export class Today {
   readonly store = inject(Store);
+  readonly paused = signal(false);
   readonly ready = LESSONS.length;
   readonly planned = PLANNED;
+  readonly words: Record<string, string> = { open: 'not started', next: 'next', done: 'finished', mastered: 'mastered' };
+  readonly marks: Record<string, string> = { done: '\u2713', mastered: '\u2605', next: '\u25B8' };
   readonly finished = computed(() => this.store.doneCount() === LESSONS.length);
   readonly preview = computed(() => {
     const steps = this.store.next().steps;

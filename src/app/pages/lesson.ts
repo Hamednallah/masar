@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { LESSON, ORDER, PATH_OF } from '../content/paths';
@@ -13,6 +13,9 @@ export class LessonPage {
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   readonly scene = viewChild(Scene);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly injector = inject(Injector);
+  readonly gated = computed(() => !!this.question() && this.picked() !== this.question().answer);
 
   readonly lesson = computed(() => LESSON.get(this.id()));
   readonly path = computed(() => PATH_OF.get(this.id()));
@@ -49,9 +52,10 @@ export class LessonPage {
 
   go(step: number) {
     const to = Math.max(0, Math.min(this.last(), step));
-    const asked = this.question();
-    if (to > this.step() && asked && this.picked() !== asked.answer) return;
+    if ((to > this.step() && this.gated()) || to === this.step()) return;
+    const stageChanges = to >= this.lesson()!.steps.length || this.step() >= this.lesson()!.steps.length;
     this.step.set(to);
+    if (stageChanges) afterNextRender(() => this.heading()?.nativeElement.focus(), { injector: this.injector });
     this.store.stand(this.id(), to);
     if (to === this.last()) this.store.finish(this.id());
   }
@@ -67,7 +71,8 @@ export class LessonPage {
     this.scene()?.replay();
   }
   key(e: KeyboardEvent) {
-    if (e.ctrlKey || e.metaKey || e.altKey || !this.lesson()) return;
+    const inField = e.target instanceof Element && e.target.closest('pre, input, textarea, select');
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || inField || !this.lesson()) return;
     if (e.key === 'ArrowRight') this.go(this.step() + 1);
     else if (e.key === 'ArrowLeft') this.go(this.step() - 1);
     else if (e.key === ' ' && e.target === document.body) {

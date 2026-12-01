@@ -1,11 +1,12 @@
 <section class="bench">
   <div class="model">
-    <app-scene [lesson]="store.next()" [state]="preview()" [caption]="store.next().title" />
+    <app-scene [lesson]="store.next()" [state]="preview()" [caption]="store.next().title" [paused]="paused()" />
+    <button type="button" class="hold" (click)="paused.set(!paused())">{{ paused() ? 'Play' : 'Pause' }}</button>
   </div>
   <div class="side">
     @if (finished()) {
       <h1>Every ready lesson is finished</h1>
-      <p>Keep the cards moving. Master the rest by saying them aloud and building the drills.</p>
+      <p>Keep the cards moving, and practise the interview questions on each path.</p>
       <a class="go" routerLink="/review">Review cards</a>
     } @else {
       <h1>{{ store.next().title }}</h1>
@@ -31,7 +32,7 @@
         <a [routerLink]="['/path', p.id]"><strong>{{ p.name }}</strong><span>{{ p.goal }}</span></a>
         <div class="pegs">
           @for (g of p.pegs; track g.name) {
-            @if (g.id) { <a [class]="'peg ' + g.state" [routerLink]="['/lesson', g.id]" [title]="g.name" [attr.aria-label]="g.name"></a> } @else { <i class="peg plan" [title]="g.name"></i> }
+            @if (g.id) { <a [class]="'peg ' + g.state" [routerLink]="['/lesson', g.id]" [title]="g.name" [attr.aria-label]="g.name + ', ' + words[g.state]">{{ marks[g.state] }}</a> } @else { <i class="peg plan" [title]="g.name"></i> }
           }
         </div>
       </li>
