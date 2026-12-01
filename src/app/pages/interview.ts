@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { PACK, PATHS } from '../content/paths';
@@ -49,11 +49,7 @@ export class Interview {
   readonly pack = computed(() => PACK.get(this.id()));
   readonly name = computed(() => PATHS.find(p => p.id === this.id())?.name ?? '');
   /** Open on the first question that is not solid yet. */
-  readonly at = linkedSignal(() => {
-    const asked = this.store.p().asked;
-    const i = this.list().findIndex((_, k) => (asked[this.key(k)] ?? 0) < 3);
-    return i < 0 ? 0 : i;
-  }, { equal: () => false });
+  readonly at = linkedSignal<unknown, number>({ source: () => [this.id(), this.level()], computation: () => Math.max(0, untracked(() => this.weakFrom(0))) });
   readonly open = linkedSignal<unknown, boolean>({ source: () => [this.level(), this.at()], computation: () => false });
   readonly list = computed(() => this.pack()?.interview[this.level()] ?? []);
   readonly now = computed(() => this.list()[this.at()] ?? this.list()[0]);
@@ -69,9 +65,21 @@ export class Interview {
     });
   }
   key(i: number) {
-    return `${this.id()}:${this.level()}:${i}`;
+    return `${this.id()}:${this.level()}:${this.list()[i]?.q}`;
   }
   grade(n: 1 | 2 | 3) {
     this.store.grade(this.key(this.at()), n);
+    const next = this.weakFrom(this.at() + 1);
+    if (next >= 0 && next !== this.at()) this.at.set(next);
+    else this.open.set(false);
+  }
+  /** The next question, from here and around, that is not solid. */
+  private weakFrom(start: number) {
+    const list = this.list(), asked = this.store.p().asked;
+    for (let i = 0; i < list.length; i++) {
+      const k = (start + i) % list.length;
+      if ((asked[this.key(k)] ?? 0) < 3) return k;
+    }
+    return -1;
   }
 }
