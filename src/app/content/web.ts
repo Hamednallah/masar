@@ -31,13 +31,13 @@ export const WEB: Lesson[] = [
     hook: 'Know the order and you know where each piece of code belongs.',
     nodes: [
       { id: 'r', kind: 'client', x: 75, y: 100, label: 'Request' },
-      { id: 'm', kind: 'lb', x: 225, y: 100, label: 'Middleware' },
+      { id: 'm', kind: 'worker', x: 225, y: 100, label: 'Middleware' },
       { id: 'g', kind: 'lock', x: 375, y: 100, label: 'Guard' },
       { id: 'i', kind: 'worker', x: 525, y: 100, label: 'Interceptor' },
-      { id: 'p', kind: 'doc', x: 525, y: 340, label: 'Pipe' },
+      { id: 'p', kind: 'worker', x: 525, y: 340, label: 'Pipe' },
       { id: 'c', kind: 'svc', x: 375, y: 340, label: 'Controller' },
       { id: 's', kind: 'node', x: 225, y: 340, label: 'Service' },
-      { id: 'f', kind: 'bin', x: 75, y: 340, label: 'Filter' },
+      { id: 'f', kind: 'worker', x: 75, y: 340, label: 'Filter' },
     ],
     edges: [['r', 'm'], ['m', 'g'], ['g', 'i'], ['i', 'p'], ['p', 'c'], ['c', 's'], ['s', 'f'], ['f', 'r']],
     steps: [
@@ -61,7 +61,7 @@ export const WEB: Lesson[] = [
       { id: 'r', kind: 'client', x: 85, y: 220, label: 'Request' },
       { id: 'm', kind: 'lb', x: 245, y: 220, label: 'Router' },
       { id: 'h', kind: 'svc', x: 420, y: 100, label: 'Async handler' },
-      { id: 'e', kind: 'bin', x: 420, y: 340, label: 'Error handler' },
+      { id: 'e', kind: 'worker', x: 420, y: 340, label: 'Error handler' },
     ],
     edges: [['r', 'm'], ['m', 'h'], ['h', 'e'], ['e', 'm']],
     steps: [

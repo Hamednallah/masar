@@ -5,7 +5,7 @@ export const ANGULAR: Lesson[] = [
     id: 'ng-component', station: 'Your first component', title: 'Your first component', minutes: 25,
     hook: 'Start from zero. By the end you can build a counter and say why the page changes.',
     nodes: [
-      { id: 'cls', kind: 'svc', x: 110, y: 130, label: 'Class' },
+      { id: 'cls', kind: 'doc', x: 110, y: 130, label: 'Class' },
       { id: 'tpl', kind: 'doc', x: 110, y: 330, label: 'Template' },
       { id: 'cmp', kind: 'worker', x: 310, y: 230, label: 'Compiler' },
       { id: 'br', kind: 'client', x: 510, y: 230, label: 'Browser' },

@@ -5,12 +5,12 @@ export const PLATFORM: Lesson[] = [
     id: 'k8s', station: 'Kubernetes', title: 'A rollout without dropped requests', minutes: 7,
     hook: 'Zero downtime is four settings working together.',
     nodes: [
-      { id: 'u', kind: 'client', x: 75, y: 220, label: 'Users' },
+      { id: 'u', kind: 'person', x: 75, y: 220, label: 'Users' },
       { id: 's', kind: 'lb', x: 225, y: 220, label: 'Service' },
       { id: 'p1', kind: 'pod', x: 400, y: 80, label: 'Pod v1' },
       { id: 'p2', kind: 'pod', x: 400, y: 220, label: 'Pod v1' },
       { id: 'p3', kind: 'pod', x: 400, y: 360, label: 'Pod v2' },
-      { id: 'h', kind: 'flag', x: 535, y: 220, label: 'HPA' },
+      { id: 'h', kind: 'worker', x: 535, y: 220, label: 'HPA' },
     ],
     edges: [['u', 's'], ['s', 'p1'], ['s', 'p2'], ['s', 'p3'], ['h', 'p1'], ['h', 'p2'], ['h', 'p3']],
     steps: [
@@ -32,7 +32,7 @@ export const PLATFORM: Lesson[] = [
     id: 'cloud', station: 'Cloud', title: 'Survive one zone', minutes: 6,
     hook: 'Draw the smallest architecture that keeps working when a data centre does not.',
     nodes: [
-      { id: 'u', kind: 'client', x: 75, y: 220, label: 'Users' },
+      { id: 'u', kind: 'person', x: 75, y: 220, label: 'Users' },
       { id: 'lb', kind: 'lb', x: 215, y: 220, label: 'Load balancer' },
       { id: 'a', kind: 'node', x: 375, y: 100, label: 'App, zone A' },
       { id: 'b', kind: 'node', x: 375, y: 340, label: 'App, zone B' },

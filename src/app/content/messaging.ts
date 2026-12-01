@@ -62,7 +62,7 @@ export const MESSAGING: Lesson[] = [
       { id: 'o', kind: 'svc', x: 90, y: 100, label: 'Order' },
       { id: 's', kind: 'svc', x: 300, y: 100, label: 'Stock' },
       { id: 'p', kind: 'svc', x: 510, y: 100, label: 'Payment' },
-      { id: 'c', kind: 'flag', x: 300, y: 335, label: 'Orchestrator' },
+      { id: 'c', kind: 'svc', x: 300, y: 335, label: 'Orchestrator' },
     ],
     edges: [['o', 's'], ['s', 'p'], ['c', 'o'], ['c', 's'], ['c', 'p']],
     steps: [

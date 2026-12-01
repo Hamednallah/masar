@@ -9,7 +9,7 @@ export const NG_START: Lesson[] = [
     nodes: [
       { id: 'src', kind: 'doc', x: 100, y: 120, label: 'Your .ts file' },
       { id: 'tsc', kind: 'worker', x: 300, y: 230, label: 'Type checker' },
-      { id: 'js', kind: 'bin', x: 505, y: 120, label: 'JavaScript' },
+      { id: 'js', kind: 'doc', x: 505, y: 120, label: 'JavaScript' },
       { id: 'br', kind: 'client', x: 505, y: 340, label: 'Browser' },
       { id: 'api', kind: 'svc', x: 100, y: 340, label: 'Server API' },
     ],
@@ -127,11 +127,11 @@ export const NG_START: Lesson[] = [
     id: 'ng-templates', station: 'Templates', title: 'Templates: bindings, control flow and pipes', minutes: 30,
     hook: 'Show data, repeat rows, switch views, format values. Learn each tool and the mistake that goes with it.',
     nodes: [
-      { id: 'cls', kind: 'svc', x: 95, y: 120, label: 'Class' },
+      { id: 'cls', kind: 'doc', x: 95, y: 120, label: 'Class' },
       { id: 'pipe', kind: 'worker', x: 95, y: 340, label: 'Pipe' },
       { id: 'tpl', kind: 'doc', x: 300, y: 230, label: 'Template' },
-      { id: 'dom', kind: 'client', x: 505, y: 120, label: 'Page (DOM)' },
-      { id: 'usr', kind: 'client', x: 505, y: 340, label: 'User' },
+      { id: 'dom', kind: 'page', x: 505, y: 120, label: 'Page (DOM)' },
+      { id: 'usr', kind: 'person', x: 505, y: 340, label: 'User' },
     ],
     edges: [['cls', 'tpl'], ['cls', 'pipe'], ['pipe', 'tpl'], ['tpl', 'dom'], ['dom', 'usr']],
     steps: [
@@ -239,11 +239,11 @@ export const NG_START: Lesson[] = [
     id: 'ng-inputs', station: 'Inputs and outputs', title: 'Inputs, outputs and model', minutes: 30,
     hook: 'How a parent and a child talk: data goes down, events go up, and model does both.',
     nodes: [
-      { id: 'par', kind: 'svc', x: 95, y: 130, label: 'Parent' },
-      { id: 'sig', kind: 'cache', x: 95, y: 340, label: 'Parent signal' },
-      { id: 'chi', kind: 'worker', x: 305, y: 240, label: 'Child' },
-      { id: 'usr', kind: 'client', x: 510, y: 130, label: 'User' },
-      { id: 'cpy', kind: 'doc', x: 510, y: 340, label: 'Child local copy' },
+      { id: 'par', kind: 'page', x: 95, y: 130, label: 'Parent' },
+      { id: 'sig', kind: 'signal', x: 95, y: 340, label: 'Parent signal' },
+      { id: 'chi', kind: 'page', x: 305, y: 240, label: 'Child' },
+      { id: 'usr', kind: 'person', x: 510, y: 130, label: 'User' },
+      { id: 'cpy', kind: 'signal', x: 510, y: 340, label: 'Child local copy' },
     ],
     edges: [['par', 'sig'], ['par', 'chi'], ['chi', 'usr'], ['chi', 'cpy']],
     steps: [
@@ -352,9 +352,9 @@ export const NG_START: Lesson[] = [
     id: 'angular-deep', station: 'Signals', title: 'Signals: signal, computed, linkedSignal, effect', minutes: 30,
     hook: 'Four tools, one rule: one source of truth, and everything else follows it.',
     nodes: [
-      { id: 'qty', kind: 'cache', x: 95, y: 110, label: 'qty signal' },
-      { id: 'pri', kind: 'cache', x: 95, y: 340, label: 'price signal' },
-      { id: 'tot', kind: 'worker', x: 300, y: 225, label: 'total computed' },
+      { id: 'qty', kind: 'signal', x: 95, y: 110, label: 'qty signal' },
+      { id: 'pri', kind: 'signal', x: 95, y: 340, label: 'price signal' },
+      { id: 'tot', kind: 'signal', x: 300, y: 225, label: 'total computed' },
       { id: 'tpl', kind: 'doc', x: 505, y: 110, label: 'Template' },
       { id: 'eff', kind: 'worker', x: 505, y: 340, label: 'effect' },
     ],
@@ -460,9 +460,9 @@ export const NG_START: Lesson[] = [
     nodes: [
       { id: 'css', kind: 'doc', x: 95, y: 120, label: 'Component CSS' },
       { id: 'glb', kind: 'doc', x: 95, y: 340, label: 'Global styles' },
-      { id: 'cmp', kind: 'svc', x: 300, y: 230, label: 'Component' },
-      { id: 'dom', kind: 'client', x: 505, y: 120, label: 'Page (DOM)' },
-      { id: 'kid', kind: 'worker', x: 505, y: 340, label: 'Child component' },
+      { id: 'cmp', kind: 'page', x: 300, y: 230, label: 'Component' },
+      { id: 'dom', kind: 'page', x: 505, y: 120, label: 'Page (DOM)' },
+      { id: 'kid', kind: 'page', x: 505, y: 340, label: 'Child component' },
     ],
     edges: [['css', 'cmp'], ['glb', 'cmp'], ['cmp', 'dom'], ['cmp', 'kid']],
     steps: [
