@@ -1,4 +1,20 @@
 import { Lesson, Pack } from '../core/model';
+import { DB } from './deep-db';
+import { PACK_DB } from './packs/db';
+import { REDIS_MORE } from './deep-redis';
+import { PACK_REDIS } from './packs/redis';
+import { MSG } from './deep-msg';
+import { PACK_MSG } from './packs/msg';
+import { MICRO } from './deep-micro';
+import { PACK_MICRO } from './packs/micro';
+import { DESIGN } from './deep-design';
+import { PACK_DESIGN } from './packs/design';
+import { NODE } from './deep-node';
+import { PACK_NODE } from './packs/node';
+import { K8S } from './deep-k8s';
+import { PACK_K8S } from './packs/k8s';
+import { CLOUD } from './deep-cloud';
+import { PACK_CLOUD } from './packs/cloud';
 import { PACK_ANGULAR } from './packs/angular';
 import { PACK_JPA } from './packs/jpa';
 import { ANGULAR } from './angular';
@@ -12,9 +28,11 @@ import { REDIS } from './redis';
 import { SYSTEMS } from './systems';
 import { WEB } from './web';
 
-export const LESSONS: Lesson[] = [...ANGULAR, ...NG_START, ...NG_BUILD, ...JPA, ...DATA, ...REDIS, ...MESSAGING, ...SYSTEMS, ...PLATFORM, ...WEB];
+const ALL: Lesson[] = [...ANGULAR, ...NG_START, ...NG_BUILD, ...JPA, ...DATA, ...REDIS, ...MESSAGING, ...SYSTEMS, ...PLATFORM, ...WEB, ...DB, ...REDIS_MORE, ...MSG, ...MICRO, ...DESIGN, ...NODE, ...K8S, ...CLOUD];
+/** A full lesson replaces the short one it grew from. */
+export const LESSONS = ALL.filter(l => !ALL.some(x => x.id === `${l.id}-deep`));
 export const LESSON = new Map(LESSONS.map(l => [l.id, l]));
-export const PACKS: Pack[] = [PACK_ANGULAR, PACK_JPA];
+export const PACKS: Pack[] = [PACK_ANGULAR, PACK_JPA, PACK_DB, PACK_REDIS, PACK_MSG, PACK_MICRO, PACK_DESIGN, PACK_NODE, PACK_K8S, PACK_CLOUD];
 export const PACK = new Map(PACKS.map(p => [p.path, p]));
 
 export interface Stop { name: string; id?: string }
@@ -22,7 +40,8 @@ export interface Level { name: string; stops: Stop[] }
 export interface Path { id: string; name: string; goal: string; levels: Level[] }
 
 /** An id without a lesson yet is a planned stop. */
-const s = (name: string, id?: string): Stop => ({ name, id: id && LESSON.has(id) ? id : undefined });
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const s = (name: string, id = slug(name)): Stop => ({ name, id: [`${id}-deep`, id].find(x => LESSON.has(x)) });
 const level = (name: string, ...stops: (Stop | string)[]): Level => ({ name, stops: stops.map(x => (typeof x === 'string' ? s(x) : x)) });
 
 /** A stop with an id has a lesson. The others are the plan. */
