@@ -1,0 +1,30 @@
+<section [class]="'board l-' + store.next().line">
+  <div class="words">
+    @if (finished()) {
+      <h1>Every station visited</h1>
+      <p>Keep the cards moving and ride any lesson again from the map.</p>
+      <a class="go" routerLink="/review">Review cards</a>
+    } @else {
+      <p class="stop-name"><i aria-hidden="true"></i>Next stop: {{ store.next().station }}</p>
+      <h1>{{ store.next().title }}</h1>
+      <p>{{ store.next().hook }}</p>
+      <a class="go" [routerLink]="['/lesson', store.next().id]">Start, {{ store.next().minutes }} minutes</a>
+    }
+  </div>
+  <div class="day">
+    <h2>{{ left() }}</h2>
+    <ol [style.--at]="current() < 0 ? blocks().length - 1 : current()">
+      @for (b of blocks(); track b.id) {
+        <li [class.done]="b.done">
+          <button type="button" role="checkbox" [attr.aria-checked]="b.done" [attr.aria-label]="b.name + ', ' + b.minutes + ' minutes'" (click)="store.toggleBlock(b.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg></button>
+          <span><strong>{{ b.name }}</strong> {{ b.minutes }} min<em>{{ b.what }}</em></span>
+        </li>
+      }
+      <span class="train" aria-hidden="true"></span>
+    </ol>
+  </div>
+</section>
+<section class="map">
+  <h2>The line map</h2>
+  <app-map />
+</section>

@@ -1,0 +1,34 @@
+svg { width: 100%; display: block; font-family: var(--sign-font); overflow: visible; }
+.track { fill: none; stroke: var(--line); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; animation: lay 1.5s cubic-bezier(0.4, 0, 0.1, 1) both; }
+.track.closed { stroke-dasharray: 2 22; animation: none; opacity: 0.8; }
+@keyframes lay { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+.name { font-weight: 800; font-size: 18px; fill: var(--line); }
+.hit { fill: transparent; }
+.stop { fill: var(--ground); stroke: var(--line); stroke-width: 6; transition: r 0.18s; }
+.stop.done { fill: var(--line); }
+.stop.closed { stroke-width: 5; }
+.tick { fill: none; stroke: var(--ground); stroke-width: 3.500; stroke-linecap: round; stroke-linejoin: round; }
+.here { fill: none; stroke: var(--signal); stroke-width: 7; animation: call 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes call { 50% { transform: scale(1.28); opacity: 0.45; } }
+.label { font-size: 17px; font-weight: 700; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--ground); stroke-width: 7px; stroke-linejoin: round; }
+.label.closed { fill: var(--muted); font-weight: 600; }
+.label.start { text-anchor: start; }
+a { outline: none; }
+a:hover .stop { r: 15px; }
+a:focus-visible .hit { stroke: var(--signal); stroke-width: 5; }
+.hub rect { fill: var(--ground); stroke: var(--ink); stroke-width: 8; }
+.hub .label { font-size: 21px; font-weight: 800; }
+.tall { display: none; }
+@media (max-width: 720px) {
+  .wide { display: none; }
+  .tall { display: grid; gap: 26px; }
+  h3 { color: var(--line); font-size: 1.15rem; margin-bottom: 8px; }
+  ol { list-style: none; margin: 0; padding: 0; border-left: 10px solid var(--line); margin-left: 8px; }
+  li { position: relative; padding: 2px 0 2px 26px; min-height: 48px; display: flex; align-items: center; font-family: var(--sign-font); font-weight: 700; }
+  li::before { content: ''; position: absolute; left: -17px; width: 24px; height: 24px; border-radius: 50%; background: var(--ground); border: 5px solid var(--line); }
+  li.done::before { background: var(--line); }
+  li.next::before { box-shadow: 0 0 0 5px var(--signal); }
+  li a { flex: 1; padding: 10px 0; text-decoration: none; }
+  li span { color: var(--muted); font-weight: 600; }
+  .l-store ol { border-left-style: dotted; }
+}

@@ -1,0 +1,64 @@
+<svg viewBox="0 0 600 470" role="img" [attr.aria-label]="summary()">
+  @for (e of edges(); track e.key) {
+    <path class="bed" [class.off]="!e.show" [attr.d]="e.path" />
+    <path class="edge" [class.off]="!e.show" [class.cut]="e.cut" [attr.d]="e.path" />
+  }
+  @if (!reduced()) {
+    @for (p of pulses(); track p.key) {
+      <circle class="pulse" [class]="'tone-' + p.tone" [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r" [attr.opacity]="p.o" />
+    }
+  }
+  @if (!reduced()) {
+    @for (m of trains(); track m.key) {
+      <g [class]="'train tone-' + m.tone" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'">
+        @for (g of m.trail; track $index) { <circle class="ghost" [attr.cx]="g.x - m.x" [attr.cy]="g.y - m.y" [attr.r]="g.r" [attr.opacity]="g.o" /> }
+        <circle r="13" /><circle class="eye" r="5" />
+        @if (m.label) { <text class="cargo" y="-22">{{ m.label }}</text> }
+      </g>
+    }
+  }
+  @for (n of nodes(); track n.id) {
+    <g class="node" [class.off]="!n.show" [class.hot]="n.hot" [class.down]="n.down" [attr.transform]="'translate(' + n.x + ' ' + n.y + ')'">
+      <g class="body">
+        <rect class="halo" x="-45" y="-45" width="90" height="90" rx="24" />
+        <rect class="sign" x="-36" y="-36" width="72" height="72" rx="17" />
+        <path class="icon" transform="translate(-24 -24)" [attr.d]="icons[n.kind]" />
+        @if (n.down) {
+          <path class="stop" d="M-30 30L30 -30" />
+        }
+        <text class="label" y="68">{{ n.label }}</text>
+        @if (n.fill !== undefined) {
+          <g transform="translate(-60 78)">
+            @for (c of cells; track c) {
+              <rect class="cell" [class.full]="c < n.fill" [attr.x]="c * 15" width="12" height="12" rx="3" />
+            }
+          </g>
+        }
+        @if (n.tag) {
+          <g class="tag" transform="translate(0 -50)">
+            <rect [attr.x]="-(n.tag.length * 4.600 + 10)" y="-13" [attr.width]="n.tag.length * 9.200 + 20" height="26" rx="13" />
+            <text y="5">{{ n.tag }}</text>
+          </g>
+        }
+      </g>
+    </g>
+  }
+  @if (reduced()) {
+    @for (m of stills(); track m.key) {
+      <g [class]="'still tone-' + m.tone" [attr.transform]="'translate(' + m.x + ' ' + m.y + ')'">
+        <circle r="13" /><text class="num" y="5">{{ m.n }}</text>
+        @if (m.label) { <text class="cargo" [attr.y]="m.up">{{ m.label }}</text> }
+      </g>
+    }
+  }
+</svg>
+@if (now().meters; as ms) {
+  <ul class="meters">
+    @for (m of ms; track m.label) {
+      <li [class.bad]="m.bad">
+        <span>{{ m.label }}</span><strong>{{ m.value }}</strong>
+        <i><b [style.transform]="'scaleX(' + m.pct / 100 + ')'"></b></i>
+      </li>
+    }
+  </ul>
+}

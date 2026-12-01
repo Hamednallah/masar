@@ -1,0 +1,22 @@
+:host { display: grid; grid-template-rows: auto auto 1fr; min-height: 100dvh; }
+header { grid-row: 1; display: flex; align-items: center; gap: 28px; padding: 0 28px; height: 64px; background: var(--sign); color: #fff; font-family: var(--sign-font); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 800; color: #fff; text-decoration: none; }
+.brand span[lang] { font-weight: 600; opacity: 0.75; font-size: 1.15rem; }
+.brand svg { width: 46px; fill: none; stroke: var(--signal); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.brand circle { fill: var(--sign); stroke-width: 3.500; }
+nav { display: flex; gap: 4px; height: 100%; }
+nav a { display: flex; align-items: center; gap: 8px; padding: 4px 16px 0; color: #cdd9ea; text-decoration: none; font-weight: 700; font-size: 1.05rem; border-bottom: 5px solid transparent; }
+nav a:hover { color: #fff; }
+nav a.on { color: #fff; border-bottom-color: var(--signal); }
+nav b { background: var(--signal); color: #17233a; border-radius: 11px; padding: 1px 8px; font-size: 0.85rem; }
+.ride { margin: 0 0 0 auto; color: #cdd9ea; font-weight: 600; }
+.warn { grid-row: 2; margin: 0; padding: 10px 28px; background: var(--signal); color: #17233a; font-weight: 700; }
+main { grid-row: 3; min-width: 0; }
+@media (max-width: 720px) {
+  header { height: 56px; padding: 0 16px; }
+  .ride { font-size: 0.9rem; }
+  nav { position: fixed; inset: auto 0 0 0; height: 62px; background: var(--sign); z-index: 5; gap: 0; padding-bottom: env(safe-area-inset-bottom); }
+  nav a { flex: 1; justify-content: center; border-bottom: 0; border-top: 5px solid transparent; padding: 0 0 4px; }
+  nav a.on { border-top-color: var(--signal); }
+  main { padding-bottom: 72px; }
+}

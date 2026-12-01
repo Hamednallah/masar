@@ -1,0 +1,54 @@
+@if (lesson(); as l) {
+  <div [class]="'page l-' + l.line">
+    <section class="stage">
+      <div class="head">
+        <h1>{{ l.title }}</h1>
+        @if (!scene()?.reduced()) {
+          <div class="tools">
+            <button type="button" class="plain" (click)="paused.set(!paused())">{{ paused() ? 'Play' : 'Pause' }}</button>
+            <button type="button" class="plain" (click)="replay()">Replay</button>
+          </div>
+        }
+      </div>
+      <app-scene [lesson]="l" [step]="atQuiz() ? l.steps.length - 1 : step()" [paused]="paused()" />
+    </section>
+    <section class="text" aria-live="polite">
+      @if (!atQuiz()) {
+        @let s = l.steps[step()];
+        <div class="say">
+          <h2>{{ s.title }}</h2>
+          <p>{{ s.say }}</p>
+        </div>
+      } @else {
+        <div class="say">
+          <h2>{{ l.quiz.q }}</h2>
+          <ul class="options">
+            @for (o of l.quiz.options; track o; let i = $index) {
+              <li><button type="button" (click)="pick(i)" [class.right]="picked() === i && i === l.quiz.answer" [class.wrong]="picked() === i && i !== l.quiz.answer">{{ o }}</button></li>
+            }
+          </ul>
+          @if (picked() === l.quiz.answer) {
+            <p class="why">Right. {{ l.quiz.why }}</p>
+          } @else if (picked() !== null) {
+            <p class="why">Not that one. Step back through the scene, then try again.</p>
+          }
+        </div>
+      }
+      <div class="move">
+        <button type="button" class="plain" [disabled]="step() === 0" (click)="go(step() - 1)">Back</button>
+        @if (!atQuiz()) {
+          <button type="button" class="go" (click)="go(step() + 1)">{{ step() === l.steps.length - 1 ? 'Question' : 'Next' }}</button>
+        } @else if (picked() === l.quiz.answer) {
+          @if (following(); as f) { <a class="go" [routerLink]="['/lesson', f.id]">Next stop: {{ f.station }}</a> } @else { <a class="go" routerLink="/">Back to the map</a> }
+        }
+      </div>
+      <details><summary>Sources</summary><ul>@for (s of l.sources; track s.url) { <li><a [href]="s.url" target="_blank" rel="noopener">{{ s.label }}</a></li> }</ul></details>
+    </section>
+    <ol class="strip" [style.--n]="l.steps.length" [style.--at]="step()">
+      @for (s of l.steps; track s.title; let i = $index) {
+        <li [class.past]="i < step()" [class.here]="i === step()"><button type="button" (click)="go(i)" [attr.aria-label]="'Step ' + (i + 1) + ': ' + s.title" [attr.aria-current]="i === step() ? 'step' : null"><i aria-hidden="true"></i><span>{{ s.title }}</span></button></li>
+      }
+      <li [class.here]="atQuiz()"><button type="button" aria-label="Question" (click)="go(l.steps.length)" [attr.aria-current]="atQuiz() ? 'step' : null"><i aria-hidden="true"></i><span>Question</span></button></li>
+    </ol>
+  </div>
+}
