@@ -32,7 +32,7 @@
         <div class="say" aria-live="polite">
           <h2 #heading tabindex="-1">{{ s.title }}</h2>
           <p>{{ s.say }}</p>
-          @if (lever() !== null) { <p class="then">{{ s.levers![lever()!].then }}</p> }
+          @if (active(); as v) { <p class="then">{{ v.then }}</p> }
           @if (s.code) { <pre tabindex="0"><code>{{ s.code }}</code></pre> }
           @if (s.inside) { <details><summary>Inside</summary><p>{{ s.inside }}</p></details> }
         </div>
