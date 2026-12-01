@@ -21,7 +21,7 @@
       @if (step() < l.steps.length && now().levers; as levers) {
         <div class="console" role="group" aria-label="Try it">
           @for (v of levers; track v.label; let i = $index) {
-            <button type="button" role="switch" class="lever" [attr.aria-checked]="lever() === i" (click)="flip(i)"><i aria-hidden="true"></i><span>{{ v.label }}</span></button>
+            <button type="button" class="lever" [attr.aria-pressed]="lever() === i" (click)="flip(i)"><i aria-hidden="true"></i><span>{{ v.label }}</span></button>
           }
         </div>
       }
@@ -30,7 +30,7 @@
       @if (step() < l.steps.length) {
         @let s = now();
         <div class="say" aria-live="polite">
-          <h2>{{ s.title }}</h2>
+          <h2 #heading tabindex="-1">{{ s.title }}</h2>
           <p>{{ s.say }}</p>
           @if (lever() !== null) { <p class="then">{{ s.levers![lever()!].then }}</p> }
           @if (s.code) { <pre tabindex="0"><code>{{ s.code }}</code></pre> }
@@ -38,7 +38,7 @@
         </div>
       } @else if (question(); as q) {
         <div class="say">
-          <h2>{{ q.q }}</h2>
+          <h2 #heading tabindex="-1">{{ q.q }}</h2>
           <ul class="options">
             @for (o of q.options; track o; let i = $index) {
               <li><button type="button" (click)="pick(i)" [class.right]="picked() === i && i === q.answer" [class.wrong]="picked() === i && i !== q.answer">{{ o }}</button></li>
@@ -48,7 +48,7 @@
         </div>
       } @else {
         <div class="say">
-          <h2>{{ store.mastered(l.id) ? 'Mastered' : 'Finished. Now master it' }}</h2>
+          <h2 #heading tabindex="-1">{{ !l.explain ? 'Finished' : store.mastered(l.id) ? 'Mastered' : 'Finished. Now master it' }}</h2>
           @if (l.explain; as x) {
             <label class="check"><input type="checkbox" [checked]="store.p().said[l.id]" (change)="store.toggle('said', l.id)" /><span><strong>Say it aloud</strong>{{ x.prompt }}</span></label>
             <details><summary>Compare after you speak</summary><ul>@for (t of x.points; track t) { <li>{{ t }}</li> }</ul></details>
@@ -63,7 +63,7 @@
       <div class="move">
         <button type="button" class="plain" [disabled]="step() === 0" (click)="go(step() - 1)">Back</button>
         @if (step() < last()) {
-          <button type="button" class="go" [disabled]="!!question() && picked() !== question().answer" (click)="go(step() + 1)">{{ step() === l.steps.length - 1 ? 'Questions' : 'Next' }}</button>
+          <button type="button" class="go" [attr.aria-disabled]="gated()" (click)="go(step() + 1)">{{ step() === l.steps.length - 1 ? 'Questions' : 'Next' }}</button>
         } @else if (following(); as f) { <a class="go" [routerLink]="['/lesson', f.id]">Next: {{ f.station }}</a> } @else { <a class="go" routerLink="/">All paths</a> }
       </div>
       <details class="sources"><summary>Sources</summary><ul>@for (s of l.sources; track s.url) { <li><a [href]="s.url" target="_blank" rel="noopener">{{ s.label }}</a></li> }</ul></details>
@@ -73,7 +73,7 @@
         <li [class.past]="i < step()" [class.here]="i === step()"><button type="button" (click)="go(i)" [title]="s.title" [attr.aria-label]="'Step ' + (i + 1) + ': ' + s.title" [attr.aria-current]="i === step() ? 'step' : null"></button></li>
       }
       @for (q of l.quiz; track q.q; let i = $index) {
-        <li class="q" [class.past]="l.steps.length + i < step()" [class.here]="l.steps.length + i === step()"><span [attr.aria-label]="'Question ' + (i + 1)"></span></li>
+        <li class="q" [class.past]="l.steps.length + i < step()" [class.here]="l.steps.length + i === step()"><span [attr.aria-current]="l.steps.length + i === step() ? 'step' : null"><b class="sr">Question {{ i + 1 }}</b></span></li>
       }
     </ol>
   </div>
