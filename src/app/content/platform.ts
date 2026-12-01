@@ -2,7 +2,7 @@ import { Lesson } from '../core/model';
 
 export const PLATFORM: Lesson[] = [
   {
-    id: 'k8s', line: 'plat', station: 'Kubernetes', title: 'A rollout without dropped requests', minutes: 7,
+    id: 'k8s', station: 'Kubernetes', title: 'A rollout without dropped requests', minutes: 7,
     hook: 'Zero downtime is four settings working together.',
     nodes: [
       { id: 'u', kind: 'client', x: 75, y: 220, label: 'Users' },
@@ -20,7 +20,7 @@ export const PLATFORM: Lesson[] = [
       { title: 'Leave slowly', say: 'The old pod gets SIGTERM and must finish its requests. A short preStop pause lets load balancers stop sending first.', on: ['u', 's', 'p1', 'p2', 'p3'], down: ['p1'], tags: { p1: 'draining' }, flows: [{ path: ['p1', 's', 'u'], label: 'last reply', tone: 'copy' }, { path: ['u', 's', 'p3'], tone: 'ok', at: 1 }] },
       { title: 'Let one owner set the count', say: 'The HPA changes replicas from CPU use as a share of the request. Remove spec.replicas from the manifest, or each apply resets it.', hot: ['h'], tags: { h: 'owns replicas' }, flows: [{ path: ['h', 'p2'], tone: 'copy' }], meters: [{ label: 'CPU, share of request', value: '72 %', pct: 72 }] },
     ],
-    quiz: { q: 'The database is slow. Which probe should fail?', options: ['Liveness', 'Neither liveness; perhaps readiness', 'Both'], answer: 1, why: 'Restarting pods cannot fix the database and removes capacity while it recovers.' },
+    quiz: [{ q: 'The database is slow. Which probe should fail?', options: ['Liveness', 'Neither liveness; perhaps readiness', 'Both'], answer: 1, why: 'Restarting pods cannot fix the database and removes capacity while it recovers.' }],
     cards: [
       { id: 'c1', q: 'Readiness versus liveness?', a: 'Readiness removes the pod from traffic. Liveness restarts the container.' },
       { id: 'c2', q: 'What does a CPU target in an HPA measure against?', a: 'The resource request, not the limit.' },
@@ -29,7 +29,7 @@ export const PLATFORM: Lesson[] = [
     sources: [{ label: 'Kubernetes, probes', url: 'https://kubernetes.io/docs/concepts/workloads/pods/probes/' }, { label: 'Kubernetes, HPA', url: 'https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/' }],
   },
   {
-    id: 'cloud', line: 'plat', station: 'Cloud', title: 'Survive one zone', minutes: 6,
+    id: 'cloud', station: 'Cloud', title: 'Survive one zone', minutes: 6,
     hook: 'Draw the smallest architecture that keeps working when a data centre does not.',
     nodes: [
       { id: 'u', kind: 'client', x: 75, y: 220, label: 'Users' },
@@ -47,7 +47,7 @@ export const PLATFORM: Lesson[] = [
       { title: 'Failover', say: 'Zone A goes dark. The standby becomes primary and clients reconnect. Use short DNS caching and retries with backoff and jitter.', down: ['a', 'd1'], hot: ['d2'], tags: { d2: 'primary now' }, flows: [{ path: ['u', 'lb', 'b', 'd2'], label: 'request', tone: 'ok' }] },
       { title: 'A standby is not a backup', say: 'A bad DELETE is copied to the standby in milliseconds. Keep backups, test a restore, and know how much data and time you can lose.', hot: ['d1', 'd2'], tags: { d1: 'DELETE', d2: 'DELETE too' }, flows: [{ path: ['d1', 'd2'], label: 'bad write', tone: 'bad' }] },
     ],
-    quiz: { q: 'What do RPO and RTO measure?', options: ['Data you may lose and time to recover', 'Requests and throughput', 'Cost per region'], answer: 0, why: 'Recovery point: how much data. Recovery time: how long.' },
+    quiz: [{ q: 'What do RPO and RTO measure?', options: ['Data you may lose and time to recover', 'Requests and throughput', 'Cost per region'], answer: 0, why: 'Recovery point: how much data. Recovery time: how long.' }],
     cards: [
       { id: 'c1', q: 'Why is a standby not a backup?', a: 'It copies mistakes as faithfully as good writes.' },
       { id: 'c2', q: 'What must be true before you scale an app to two zones?', a: 'It is stateless: sessions and files live elsewhere.' },

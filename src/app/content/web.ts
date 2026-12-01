@@ -2,7 +2,7 @@ import { Lesson } from '../core/model';
 
 export const WEB: Lesson[] = [
   {
-    id: 'angular', line: 'web', station: 'Angular signals', title: 'Angular runs on signals now', minutes: 7,
+    id: 'angular', station: 'Angular signals', title: 'Angular runs on signals now', minutes: 7,
     hook: 'If you last used NgModules and Zone.js, this is the part that changed.',
     nodes: [
       { id: 's', kind: 'cache', x: 90, y: 220, label: 'signal' },
@@ -18,7 +18,7 @@ export const WEB: Lesson[] = [
       { title: 'No Zone.js', say: 'Zoneless is the default since v21. Angular no longer guesses after every event; a signal read in a template tells it what to check.', hot: ['v'], flows: [{ path: ['s', 'v'], tone: 'ok' }, { path: ['s', 'c', 'v'], tone: 'ok', at: 0.2 }] },
       { title: 'Data and forms follow', say: 'httpResource fetches again when the signals in its URL change. Signal Forms are stable in v22. input() and output() replace the decorators.', hot: ['s', 'v'], tags: { s: 'userId()', v: 'user.value()' }, flows: [{ path: ['s', 'v'], label: 'refetch', tone: 'copy' }] },
     ],
-    quiz: { q: 'Total price from items and tax. Which tool?', options: ['effect()', 'computed()', 'A subject'], answer: 1, why: 'It is derived state: no side effects, cached, and always in step with its inputs.' },
+    quiz: [{ q: 'Total price from items and tax. Which tool?', options: ['effect()', 'computed()', 'A subject'], answer: 1, why: 'It is derived state: no side effects, cached, and always in step with its inputs.' }],
     cards: [
       { id: 'c1', q: 'When does a computed signal run?', a: 'When it is read after one of its dependencies changed.' },
       { id: 'c2', q: 'What is effect() for?', a: 'Side effects outside the signal graph. Not for copying state.' },
@@ -27,7 +27,7 @@ export const WEB: Lesson[] = [
     sources: [{ label: 'angular.dev, signals', url: 'https://angular.dev/guide/signals' }, { label: 'angular.dev, zoneless', url: 'https://angular.dev/api/core/provideZonelessChangeDetection' }, { label: 'angular.dev, signal forms', url: 'https://angular.dev/guide/forms/signals/models' }],
   },
   {
-    id: 'nest', line: 'web', station: 'NestJS', title: 'The road through NestJS', minutes: 6,
+    id: 'nest', station: 'NestJS', title: 'The road through NestJS', minutes: 6,
     hook: 'Know the order and you know where each piece of code belongs.',
     nodes: [
       { id: 'r', kind: 'client', x: 75, y: 100, label: 'Request' },
@@ -47,7 +47,7 @@ export const WEB: Lesson[] = [
       { title: 'Controller thin, service thick', say: 'The controller maps HTTP to a call. The service holds the rules. Static routes go above :id, or :id catches them.', on: ['r', 'm', 'g', 'i', 'p', 'c', 's'], hot: ['c', 's'], flows: [{ path: ['p', 'c', 's'], tone: 'ok' }], tags: { c: 'export before :id' } },
       { title: 'Errors leave by one door', say: 'An exception from any stop after the middleware goes to an exception filter, which turns it into one error shape.', hot: ['f'], flows: [{ path: ['s', 'f', 'r'], label: '409', tone: 'bad' }] },
     ],
-    quiz: { q: 'Where do you reject a user without the right role?', options: ['Middleware', 'Guard', 'Pipe'], answer: 1, why: 'A guard knows which handler will run, so it can read that handler\'s role metadata.' },
+    quiz: [{ q: 'Where do you reject a user without the right role?', options: ['Middleware', 'Guard', 'Pipe'], answer: 1, why: 'A guard knows which handler will run, so it can read that handler\'s role metadata.' }],
     cards: [
       { id: 'c1', q: 'Request order in NestJS?', a: 'Middleware, guards, interceptors, pipes, handler, interceptors, filters on error.' },
       { id: 'c2', q: 'Why not authorise in middleware?', a: 'It does not know which handler will run.' },
@@ -55,7 +55,7 @@ export const WEB: Lesson[] = [
     sources: [{ label: 'NestJS, request lifecycle', url: 'https://docs.nestjs.com/faq/request-lifecycle' }],
   },
   {
-    id: 'express', line: 'web', station: 'Express 5', title: 'What Express 5 changed', minutes: 5,
+    id: 'express', station: 'Express 5', title: 'What Express 5 changed', minutes: 5,
     hook: 'Four habits from Express 4 that now break or do nothing.',
     nodes: [
       { id: 'r', kind: 'client', x: 85, y: 220, label: 'Request' },
@@ -71,7 +71,7 @@ export const WEB: Lesson[] = [
       { title: 'req.query is read-only', say: 'It is a getter now. Assigning to it does nothing useful. Parse into your own validated object instead.', on: ['r', 'm', 'h'], hot: ['h'], tags: { h: 'const q = parse()' }, flows: [{ path: ['m', 'h'], tone: 'ok' }] },
       { title: 'Order is still the design', say: 'Middleware runs in the order you add it. Resolve the tenant before the rate limiter that uses it, and add the error handler last.', hot: ['e'], flows: [{ path: ['r', 'm', 'h', 'e'], dur: 0.8 }] },
     ],
-    quiz: { q: 'How does Express recognise an error handler?', options: ['By its name', 'By its four parameters', 'By its path'], answer: 1, why: '(err, req, res, next): four parameters. Register it last.' },
+    quiz: [{ q: 'How does Express recognise an error handler?', options: ['By its name', 'By its four parameters', 'By its path'], answer: 1, why: '(err, req, res, next): four parameters. Register it last.' }],
     cards: [
       { id: 'c1', q: 'What happens to a rejected promise in an Express 5 handler?', a: 'It is passed to the error handler.' },
       { id: 'c2', q: 'Express 5 wildcard syntax?', a: 'Named: /files/*splat.' },

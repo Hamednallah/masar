@@ -15,7 +15,7 @@ import { Store } from '../core/store';
             <div class="bar" role="img" [attr.aria-label]="w.done + ' of ' + w.tasks.length + ' done'"><b [style.transform]="'scaleX(' + w.done / w.tasks.length + ')'"></b></div>
             <ul>
               @for (t of w.tasks; track t.id) {
-                <li><label><input type="checkbox" [checked]="t.done" (change)="store.toggleTask(t.id)" /><span>{{ t.name }}</span></label></li>
+                <li><label><input type="checkbox" [checked]="t.done" (change)="store.toggle('tasks', t.id)" /><span>{{ t.name }}</span></label></li>
               }
             </ul>
           </section>

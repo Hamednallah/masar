@@ -2,7 +2,7 @@ import { Lesson } from '../core/model';
 
 export const SYSTEMS: Lesson[] = [
   {
-    id: 'cap', line: 'sys', station: 'CAP', title: 'CAP, then PACELC', minutes: 6,
+    id: 'cap', station: 'CAP', title: 'CAP, then PACELC', minutes: 6,
     hook: 'The choice appears only when the network breaks. The bill arrives every day.',
     nodes: [
       { id: 'u', kind: 'client', x: 300, y: 95, label: 'Client' },
@@ -17,7 +17,7 @@ export const SYSTEMS: Lesson[] = [
       { title: 'Choose availability', say: 'Jeddah answers with what it has. Users are served, some with an old value, and the copies must be reconciled later.', cut: [['a', 'b']], tags: { a: '9', b: '8, old' }, flows: [{ path: ['u', 'b'], label: 'read' }, { path: ['b', 'u'], label: '8', tone: 'copy', at: 1.1 }] },
       { title: 'Else: latency or consistency', say: 'PACELC adds the normal day. Waiting for Jeddah before confirming is safer and slower. Decide per operation, not per company.', tags: { a: '9', b: '9' }, flows: [{ path: ['u', 'a', 'b', 'a', 'u'], label: 'wait for copy', tone: 'ok', dur: 0.7 }], meters: [{ label: 'Wait for the remote copy', value: 'slower, safer', pct: 80 }] },
     ],
-    quiz: { q: 'In CAP, what does consistency mean?', options: ['The C in ACID', 'Linearizability', 'Foreign keys hold'], answer: 1, why: 'Every read sees the latest completed write, as if there were one copy. ACID consistency is about rules inside one database.' },
+    quiz: [{ q: 'In CAP, what does consistency mean?', options: ['The C in ACID', 'Linearizability', 'Foreign keys hold'], answer: 1, why: 'Every read sees the latest completed write, as if there were one copy. ACID consistency is about rules inside one database.' }],
     cards: [
       { id: 'c1', q: 'When does CAP force a choice?', a: 'Only during a network partition.' },
       { id: 'c2', q: 'Expand PACELC.', a: 'If Partition: Availability or Consistency. Else: Latency or Consistency.' },
@@ -25,7 +25,7 @@ export const SYSTEMS: Lesson[] = [
     sources: [{ label: 'Gilbert and Lynch, Perspectives on the CAP Theorem', url: 'https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf' }],
   },
   {
-    id: 'design-method', line: 'sys', station: 'Design interview', title: 'The 45-minute design', minutes: 6,
+    id: 'design-method', station: 'Design interview', title: 'The 45-minute design', minutes: 6,
     hook: 'The same six stops every time, so you never wonder what comes next.',
     nodes: [
       { id: 'ask', kind: 'client', x: 90, y: 100, label: 'Clarify' },
@@ -43,7 +43,7 @@ export const SYSTEMS: Lesson[] = [
       { title: 'Big picture, 10 minutes', say: 'Draw the request path from client to storage. Keep it plain; add a cache or a queue only when a number demands it.', hot: ['box'], tags: { box: '15 to 25' }, flows: [{ path: ['api', 'box'], tone: 'ok' }] },
       { title: 'Deep dive and close, 20 minutes', say: 'Pick the hardest part and go down: failure, concurrency, growth. Then name what you gave up and what you would measure.', hot: ['deep', 'end'], tags: { deep: '25 to 40', end: '40 to 45' }, flows: [{ path: ['box', 'deep', 'end'], tone: 'ok' }] },
     ],
-    quiz: { q: '86 million requests a day. Average per second?', options: ['About 1,000', 'About 10,000', 'About 100,000'], answer: 0, why: '86,400,000 divided by 86,400 seconds is 1,000.' },
+    quiz: [{ q: '86 million requests a day. Average per second?', options: ['About 1,000', 'About 10,000', 'About 100,000'], answer: 0, why: '86,400,000 divided by 86,400 seconds is 1,000.' }],
     cards: [
       { id: 'c1', q: 'Seconds in a day, rounded for estimates?', a: 'About 100,000 (86,400).' },
       { id: 'c2', q: 'When do you add a cache or a queue?', a: 'When a number from the estimate demands it.' },

@@ -1,4 +1,3 @@
-export type LineId = 'data' | 'msg' | 'sys' | 'plat' | 'web' | 'store';
 export type Kind =
   | 'client' | 'svc' | 'db' | 'cache' | 'queue' | 'log' | 'worker' | 'lock' | 'doc' | 'node' | 'pod' | 'lb' | 'flag' | 'clock' | 'bin';
 export type Tone = 'go' | 'ok' | 'bad' | 'copy';
@@ -6,9 +5,9 @@ export type Tone = 'go' | 'ok' | 'bad' | 'copy';
 export interface SceneNode { id: string; kind: Kind; x: number; y: number; label: string }
 export interface Flow { path: string[]; label?: string; tone?: Tone; at?: number; dur?: number }
 export interface Meter { label: string; value: string; pct: number; bad?: boolean }
-export interface Step {
-  title: string;
-  say: string;
+/** A lever on the bench. Flipping it lays its state over the step. */
+export interface Lever { label: string; then: string; set: Partial<SceneState> }
+export interface SceneState {
   on?: string[];
   hot?: string[];
   down?: string[];
@@ -18,12 +17,19 @@ export interface Step {
   flows?: Flow[];
   meters?: Meter[];
 }
+export interface Step extends SceneState {
+  title: string;
+  say: string;
+  code?: string;
+  /** How it works inside, for the second reading. */
+  inside?: string;
+  levers?: Lever[];
+}
 export interface Quiz { q: string; options: string[]; answer: number; why: string }
 /** The id never changes: saved review state hangs on it. */
 export interface Card { id: string; q: string; a: string }
 export interface Lesson {
   id: string;
-  line: LineId;
   station: string;
   title: string;
   hook: string;
@@ -31,7 +37,10 @@ export interface Lesson {
   nodes: SceneNode[];
   edges: [string, string][];
   steps: Step[];
-  quiz: Quiz;
+  quiz: Quiz[];
+  /** Say this aloud, then compare. */
+  explain?: { prompt: string; points: string[] };
+  drill?: { task: string; done: string[] };
   cards: Card[];
   sources: { label: string; url: string }[];
 }

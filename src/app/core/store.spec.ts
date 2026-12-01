@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefaultScheduler, Rating } from 'ts-fsrs';
 import { KEY, Store, parse } from './store';
-import { LESSON } from '../content/lines';
+import { LESSON } from '../content/paths';
 
 const full = { stability: 3, stabilityFast: 2, difficulty: 3, state: 2, scheduleStatus: 'review', cardId: 'x', reps: 1, lapses: 0, scheduledDays: 4, learningStep: 0, dueAt: '2026-12-05T00:00:00.000Z', lastReviewAt: '2026-12-01T00:00:00.000Z' };
 const file = (cards: object) => JSON.stringify({ version: 1, cards });
@@ -35,7 +35,7 @@ describe('two tabs', () => {
   });
   it('ignores an unreadable value from another tab', () => {
     const store = TestBed.inject(Store);
-    store.toggleTask('t1');
+    store.toggle('tasks', 't1');
     window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: '{' }));
     expect(store.p().tasks).toEqual({ t1: true });
   });

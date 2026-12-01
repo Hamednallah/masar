@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
-import { LESSONS, LESSON, ORDER } from '../content/lines';
+import { LESSONS, LESSON, ORDER } from '../content/paths';
 import { Card } from './model';
 
 const NUMBERS = ['stability', 'stabilityFast', 'difficulty', 'state', 'reps', 'lapses', 'scheduledDays', 'learningStep'] as const;
@@ -10,9 +10,11 @@ export interface Progress {
   at: Record<string, number>;
   tasks: Record<string, true>;
   blocks: Record<string, string[]>;
+  said: Record<string, true>;
+  drilled: Record<string, true>;
   cards: Record<string, CardState>;
 }
-export const EMPTY: Progress = { version: 1, done: {}, at: {}, tasks: {}, blocks: {}, cards: {} };
+export const EMPTY: Progress = { version: 1, done: {}, at: {}, tasks: {}, blocks: {}, said: {}, drilled: {}, cards: {} };
 export const KEY = 'masar:progress';
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const keep = <T>(v: unknown, ok: (x: unknown) => boolean) =>
@@ -36,6 +38,8 @@ export function parse(text: string): Progress {
     at: keep<number>(raw['at'], x => Number.isInteger(x) && (x as number) >= 0 && (x as number) < 50),
     tasks: keep<true>(raw['tasks'], x => x === true),
     blocks: keep<string[]>(raw['blocks'], x => Array.isArray(x) && x.every(s => typeof s === 'string')),
+    said: keep<true>(raw['said'], x => x === true),
+    drilled: keep<true>(raw['drilled'], x => x === true),
     cards: Object.fromEntries(Object.entries(obj(raw['cards']) ? raw['cards'] : {}).flatMap(([k, x]) => { const c = card(x); return c ? [[k, c]] : []; })),
   };
 }
@@ -100,11 +104,16 @@ export class Store {
   stand(id: string, step: number) {
     this.p.update(p => ({ ...p, at: { ...p.at, [id]: step } }));
   }
-  toggleTask(id: string) {
+  toggle(list: 'tasks' | 'said' | 'drilled', id: string) {
     this.p.update(p => {
-      const { [id]: was, ...rest } = p.tasks;
-      return { ...p, tasks: was ? rest : { ...p.tasks, [id]: true } };
+      const { [id]: was, ...rest } = p[list];
+      return { ...p, [list]: was ? rest : { ...p[list], [id]: true } };
     });
+  }
+  /** Passed the questions, said it aloud, built the drill. */
+  mastered(id: string) {
+    const p = this.p();
+    return !!p.done[id] && !!p.said[id] && !!p.drilled[id];
   }
   toggleBlock(id: string) {
     this.p.update(p => {

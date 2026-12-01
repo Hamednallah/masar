@@ -2,7 +2,7 @@ import { Lesson } from '../core/model';
 
 export const MESSAGING: Lesson[] = [
   {
-    id: 'outbox', line: 'msg', station: 'Outbox', title: 'The outbox and the inbox', minutes: 7,
+    id: 'outbox', station: 'Outbox', title: 'The outbox and the inbox', minutes: 7,
     hook: 'Save the order and send the event, without losing either one.',
     nodes: [
       { id: 'svc', kind: 'svc', x: 90, y: 95, label: 'Order service' },
@@ -20,7 +20,7 @@ export const MESSAGING: Lesson[] = [
       { title: 'The inbox drops the copy', say: 'The consumer stores the event id in the same transaction as its effect. A second copy hits the unique key and is skipped.', on: ['bus', 'mail', 'in', 'relay'], hot: ['in'], flows: [{ path: ['bus', 'mail', 'in'], label: 'event 7', tone: 'ok' }, { path: ['bus', 'mail', 'in'], label: 'event 7', tone: 'bad', at: 2.2 }], tags: { in: 'unique id' } },
       { title: 'Two classic mistakes', say: 'Committing the inbox row first loses the event if the effect rolls back. Using topic, partition and offset as the id misses a republished copy.', on: ['bus', 'mail', 'in', 'relay', 'db'], hot: ['mail', 'in'], tags: { mail: 'same transaction', db: 'stable event id' }, flows: [{ path: ['mail', 'in'], label: 'effect + id', tone: 'ok' }] },
     ],
-    quiz: { q: 'What guarantee do outbox plus inbox give end to end?', options: ['Exactly-once delivery', 'At-least-once delivery with idempotent processing', 'At-most-once delivery'], answer: 1, why: 'Copies still travel. The consumer makes the second one harmless. Say effectively once, not exactly once.' },
+    quiz: [{ q: 'What guarantee do outbox plus inbox give end to end?', options: ['Exactly-once delivery', 'At-least-once delivery with idempotent processing', 'At-most-once delivery'], answer: 1, why: 'Copies still travel. The consumer makes the second one harmless. Say effectively once, not exactly once.' }],
     cards: [
       { id: 'c1', q: 'Why an outbox?', a: 'It turns a write to two systems into one database transaction plus a retryable send.' },
       { id: 'c2', q: 'When must the inbox row commit?', a: 'In the same transaction as the effect.' },
@@ -29,7 +29,7 @@ export const MESSAGING: Lesson[] = [
     sources: [{ label: 'Debezium, outbox event router', url: 'https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html' }],
   },
   {
-    id: 'kafka-rabbit', line: 'msg', station: 'Kafka or RabbitMQ', title: 'Kafka or RabbitMQ', minutes: 7,
+    id: 'kafka-rabbit', station: 'Kafka or RabbitMQ', title: 'Kafka or RabbitMQ', minutes: 7,
     hook: 'A queue hands out work. A log remembers what happened.',
     nodes: [
       { id: 'p', kind: 'svc', x: 85, y: 220, label: 'Producer' },
@@ -47,7 +47,7 @@ export const MESSAGING: Lesson[] = [
       { title: 'Failure paths differ', say: 'RabbitMQ can dead-letter after a delivery limit on quorum queues. A Kafka consumer that stops at a bad record blocks its partition until you handle it.', hot: ['q', 'l'], fill: { q: 2, l: 7 }, tags: { q: 'delivery limit', l: 'stuck offset' }, flows: [{ path: ['q', 'c1', 'q'], label: 'retry', tone: 'bad', dur: 0.8 }] },
       { title: 'Choose by the question', say: 'Tasks to finish once: queue. Facts many teams replay: log. The line is softer now: RabbitMQ has streams, and Kafka has share groups.', hot: ['q', 'l'], tags: { q: 'do this', l: 'this happened' } },
     ],
-    quiz: { q: 'Three teams need every order event, and one wants last month again.', options: ['One RabbitMQ queue', 'A Kafka topic with one group per team', 'A database trigger'], answer: 1, why: 'Independent readers and replay are what a retained log is for. RabbitMQ streams could also do it; a plain queue cannot.' },
+    quiz: [{ q: 'Three teams need every order event, and one wants last month again.', options: ['One RabbitMQ queue', 'A Kafka topic with one group per team', 'A database trigger'], answer: 1, why: 'Independent readers and replay are what a retained log is for. RabbitMQ streams could also do it; a plain queue cannot.' }],
     cards: [
       { id: 'c1', q: 'Default acks for a Kafka producer since 3.0?', a: 'acks=all, with idempotence enabled.' },
       { id: 'c2', q: 'How does RabbitMQ 4 keep a queue available?', a: 'Quorum queues. Classic mirroring was removed.' },
@@ -56,7 +56,7 @@ export const MESSAGING: Lesson[] = [
     sources: [{ label: 'Apache Kafka documentation', url: 'https://kafka.apache.org/documentation/' }, { label: 'RabbitMQ, quorum queues', url: 'https://www.rabbitmq.com/docs/quorum-queues' }],
   },
   {
-    id: 'saga', line: 'msg', station: 'Saga', title: 'Sagas and compensation', minutes: 6,
+    id: 'saga', station: 'Saga', title: 'Sagas and compensation', minutes: 6,
     hook: 'Three services, no shared transaction, and the second one says no.',
     nodes: [
       { id: 'o', kind: 'svc', x: 90, y: 100, label: 'Order' },
@@ -72,7 +72,7 @@ export const MESSAGING: Lesson[] = [
       { title: 'Undo is a new action', say: 'Payment fails. You cannot roll back a commit, so you compensate: release the stock, cancel the order. Every step must be safe to repeat.', down: ['p'], tags: { p: 'declined' }, flows: [{ path: ['c', 's'], label: 'release', tone: 'bad' }, { path: ['c', 'o'], label: 'cancel', tone: 'bad', at: 1.1 }] },
       { title: 'Find the pivot', say: 'Before the pivot, failures go back through compensation. After it, retry forward. Put steps that cannot be undone, like an email, last.', hot: ['p'], tags: { p: 'pivot' }, flows: [{ path: ['c', 'p'], label: 'retry', tone: 'ok' }] },
     ],
-    quiz: { q: 'Where does sending the confirmation email belong?', options: ['First, so the user sees progress', 'After the pivot', 'In the compensation'], answer: 1, why: 'An email cannot be unsent. Put it where the flow can only go forward.' },
+    quiz: [{ q: 'Where does sending the confirmation email belong?', options: ['First, so the user sees progress', 'After the pivot', 'In the compensation'], answer: 1, why: 'An email cannot be unsent. Put it where the flow can only go forward.' }],
     cards: [
       { id: 'c1', q: 'Choreography versus orchestration?', a: 'Events with nobody in charge, versus one component that stores state and gives commands.' },
       { id: 'c2', q: 'What must every saga step be?', a: 'Idempotent, because it will be retried.' },

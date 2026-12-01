@@ -1,14 +1,9 @@
 export interface Pt { x: number; y: number }
 
-/** Metro-map route: straight, one 45 degree run, straight. */
+/** Along the long axis first, then across: one corner at most. */
 export function route(a: Pt, b: Pt): Pt[] {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const ax = Math.abs(dx), ay = Math.abs(dy);
-  if (ax < 1 || ay < 1 || Math.abs(ax - ay) < 1) return [a, b];
-  const diag = Math.min(ax, ay), straight = (Math.max(ax, ay) - diag) / 2;
-  const sx = Math.sign(dx), sy = Math.sign(dy);
-  const p = ax > ay ? { x: a.x + sx * straight, y: a.y } : { x: a.x, y: a.y + sy * straight };
-  return [a, p, { x: p.x + sx * diag, y: p.y + sy * diag }, b];
+  if (a.x === b.x || a.y === b.y) return [a, b];
+  return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? [a, { x: b.x, y: a.y }, b] : [a, { x: a.x, y: b.y }, b];
 }
 
 export const d = (pts: Pt[]) => 'M' + pts.map(p => `${p.x} ${p.y}`).join('L');
@@ -26,5 +21,4 @@ export function pointAt(pts: Pt[], f: number): Pt {
   return pts[pts.length - 1];
 }
 
-/** Accelerate out of a station, brake into the next. */
 export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

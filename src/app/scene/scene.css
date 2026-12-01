@@ -1,43 +1,43 @@
-:host { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-svg { flex: 1; min-height: 0; width: 100%; display: block; font-family: var(--sign-font); }
-@media (max-width: 860px) { svg { flex: none; aspect-ratio: 600 / 470; } }
-.bed, .edge { fill: none; stroke-linejoin: round; stroke-linecap: round; transition: opacity 0.35s; }
-.bed { stroke: var(--panel); stroke-width: 16; }
-.edge { stroke: var(--rail); stroke-width: 9; }
-.edge.cut { stroke: var(--bad); stroke-dasharray: 2 18; }
+:host { display: block; min-height: 0; height: 100%; mask: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000), linear-gradient(#0000, #000 4%, #000 96%, #0000); mask-composite: intersect; }
+svg { width: 100%; height: 100%; display: block; font-family: var(--sign-font); }
+.cast { fill: #0b2b2c; opacity: 0.16; }
+.mat.t { fill: var(--mat); } .mat.l { fill: var(--mat-l); } .mat.r { fill: var(--mat-r); }
+.grid { fill: none; stroke: var(--mat-line); stroke-width: 1; opacity: 0.45; }
+.grid.strong { opacity: 1; stroke-width: 1.3; }
+.ticks { fill: none; stroke: var(--mat-ink); stroke-width: 1.2; opacity: 0.6; }
+.groove, .wire { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.groove { stroke: var(--mat-r); stroke-width: 15; }
+.wire { stroke: var(--wire); stroke-width: 4; transition: stroke 0.3s; }
+.wire.cut { stroke: var(--bad); stroke-dasharray: 1 13; stroke-width: 6; }
+g, .node { transition: opacity 0.35s; }
 .off { opacity: 0; pointer-events: none; }
-.body { transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1); transform-origin: center; transform-box: fill-box; }
-.node { transition: opacity 0.35s; }
-.node.off .body { transform: scale(0.4); }
-.sign { fill: var(--sign); transition: fill 0.3s; }
-.halo { fill: none; stroke: transparent; stroke-width: 6; transition: stroke 0.3s; }
-.hot .halo { stroke: var(--line); }
-.hot .sign { fill: var(--line); }
-.down .sign { fill: var(--rail); }
-.icon { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.stop { stroke: var(--bad); stroke-width: 9; stroke-linecap: round; }
+.shadow { fill: #062021; opacity: 0.26; }
+.glow { fill: none; stroke: transparent; stroke-width: 5; transition: stroke 0.3s; }
+.hot .glow { stroke: var(--go); animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { stroke-opacity: 0.25; } }
+.part { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1), filter 0.3s; transform-box: fill-box; transform-origin: 50% 100%; }
+.node.off .part { transform: translateY(-46px) scale(0.85); }
+.hot .part { transform: translateY(-5px); }
+.down .part { transform: rotate(-7deg); filter: grayscale(1) brightness(0.72); }
+.b.t { fill: #fbfcf9; } .b.l { fill: #d3dcd8; } .b.r { fill: #b3c1bc; }
+.g.t { fill: #47595c; } .g.l { fill: #2c3a3d; } .g.r { fill: #202c2f; }
+.a.t { fill: #ff8a4c; } .a.l { fill: #f2642a; } .a.r { fill: #cf4b17; }
+.glass { fill: #10262b; } .key { fill: #5d7174; } .vent { fill: #8fa19c; } .faint { fill: #4e7479; } .face { fill: #c6d1cd; } .belt { fill: #18252a; } .slot { fill: #3c4d50; } .slotr { fill: #2c393c; } .hole { fill: #0f181a; }
+.lamp.ok { fill: #49dba0; } .lamp.go { fill: #ff8a4c; }
+.shackle, .hand { fill: none; stroke: #2c3a3d; stroke-width: 7; stroke-linecap: round; }
+.hand { stroke-width: 4; }
 text { text-anchor: middle; }
-.label { font-size: 17px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
-.cell { fill: var(--rail); transition: fill 0.35s; }
-.cell.full { fill: var(--line); }
-.tag rect { fill: var(--signal); }
-.tag text { font-size: 15px; font-weight: 800; fill: #17233a; }
-.tone-go { --c: var(--line); }
-.tone-ok { --c: var(--ok); }
-.tone-bad { --c: var(--bad); }
-.tone-copy { --c: var(--signal); }
-.train circle, .still circle { fill: var(--c); stroke: var(--panel); stroke-width: 4; }
-.train .ghost { stroke: none; }
-.train .eye { fill: var(--panel); stroke: none; }
-.num { font-size: 14px; font-weight: 800; fill: #fff; }
-.tone-copy .num { fill: #17233a; }
-@media (prefers-color-scheme: dark) { .num { fill: #0d1a30; } }
-.cargo { font-size: 16px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 7px; stroke-linejoin: round; }
-.pulse { fill: none; stroke: var(--c); stroke-width: 5; }
-.meters { list-style: none; margin: 0; padding: 0 20px 18px; display: flex; flex-wrap: wrap; gap: 10px 28px; }
-.meters li { flex: 1 1 130px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 0.92rem; color: var(--muted); }
-.meters strong { color: var(--ink); font-family: var(--sign-font); font-size: 1.1rem; }
-.meters i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--rail); overflow: hidden; }
-.meters b { display: block; height: 100%; background: var(--line); transform-origin: left; transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1), background 0.3s; }
-.meters .bad b { background: var(--bad); }
-@media (max-width: 860px) { .label, .cargo { font-size: 21px; } .tag text { font-size: 17px; } .meters { padding: 0 16px 12px; } }
+.plate { fill: var(--mat-r); }
+.label { font-size: 18px; font-weight: 650; fill: #fff; }
+.cell { fill: #ffffff2e; } .cell.full { fill: var(--wait); }
+.tag rect, .tag path { fill: #fff; } .tag text { font-size: 17px; font-weight: 750; fill: #14262a; }
+.tag.bad rect, .tag.bad path { fill: var(--bad); } .tag.bad text { fill: #fff; }
+.tone-go { --c: #ff8a4c; --cl: #f2642a; --cr: #cf4b17; } .tone-ok { --c: #7df0bd; --cl: #3fcf94; --cr: #24a572; }
+.tone-bad { --c: #ff7a80; --cl: #e8394a; --cr: #b81f33; } .tone-copy { --c: #a9dcff; --cl: #62b6f5; --cr: #3a8fd4; }
+.p.t { fill: var(--c); } .p.l { fill: var(--cl); } .p.r { fill: var(--cr); }
+.ring { fill: none; stroke: var(--c); stroke-width: 4; }
+.cargo { font-size: 17px; font-weight: 700; fill: #fff; }
+.parcel .plate { fill: var(--deep); }
+.still .cargo { paint-order: stroke; stroke: var(--mat-r); stroke-width: 6px; stroke-linejoin: round; }
+.still circle { fill: var(--c); } .num { font-size: 15px; font-weight: 800; fill: #0d1d20; }
+@media (max-width: 900px) { svg { aspect-ratio: 1.15; height: auto; } .label { font-size: 20px; } }

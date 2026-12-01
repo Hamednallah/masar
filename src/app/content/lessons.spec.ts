@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LESSON, LESSONS, LINES, ORDER } from './lines';
+import { LESSON, LESSONS, ORDER, PATHS } from './paths';
+import { SceneState } from '../core/model';
 import { WEEKS } from './plan';
 
 describe('lessons', () => {
@@ -8,16 +9,25 @@ describe('lessons', () => {
     const known = (id: string) => expect(ids.has(id), `${l.id}: ${id}`).toBe(true);
     l.edges.flat().forEach(known);
     const linked = new Set(l.edges.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`]));
+    const check = (st: SceneState, where: string) => {
+      [...(st.on ?? []), ...(st.hot ?? []), ...(st.down ?? []), ...Object.keys(st.tags ?? {}), ...Object.keys(st.fill ?? {}), ...(st.cut ?? []).flat()].forEach(known);
+      for (const f of st.flows ?? []) {
+        f.path.forEach(known);
+        f.path.slice(1).forEach((id, i) => expect(linked.has(`${f.path[i]}>${id}`), `${where}: ${f.path[i]} to ${id} has no track`).toBe(true));
+        if (st.on) f.path.forEach(id => expect(st.on, `${where}: hidden ${id}`).toContain(id));
+      }
+    };
     for (const s of l.steps) {
       expect(s.say.split(/\s+/).length, s.title).toBeLessThanOrEqual(45);
-      [...(s.on ?? []), ...(s.hot ?? []), ...(s.down ?? []), ...Object.keys(s.tags ?? {}), ...Object.keys(s.fill ?? {}), ...(s.cut ?? []).flat()].forEach(known);
-      for (const f of s.flows ?? []) {
-        f.path.forEach(known);
-        f.path.slice(1).forEach((id, i) => expect(linked.has(`${f.path[i]}>${id}`), `${l.id} / ${s.title}: ${f.path[i]} to ${id} has no track`).toBe(true));
-        if (s.on) f.path.forEach(id => expect(s.on, `${l.id} / ${s.title}: hidden ${id}`).toContain(id));
+      expect((s.inside ?? '').split(/\s+/).length, s.title).toBeLessThanOrEqual(70);
+      check(s, `${l.id} / ${s.title}`);
+      for (const lever of s.levers ?? []) {
+        expect(lever.then.split(/\s+/).length, lever.label).toBeLessThanOrEqual(45);
+        check({ ...s, ...lever.set }, `${l.id} / ${s.title} / ${lever.label}`);
       }
     }
-    expect(l.quiz.options[l.quiz.answer]).toBeTruthy();
+    expect(l.quiz.length).toBeGreaterThanOrEqual(1);
+    for (const q of l.quiz) expect(q.options[q.answer], q.q).toBeTruthy();
     expect(l.cards.length).toBeGreaterThanOrEqual(2);
     expect(new Set(l.cards.map(c => c.id)).size).toBe(l.cards.length);
     expect(l.sources.length).toBeGreaterThanOrEqual(1);
@@ -34,8 +44,14 @@ describe('lessons', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('puts every lesson once in the study order and once on the map', () => {
+  it('puts every lesson once on a path', () => {
     expect([...ORDER].sort()).toEqual([...LESSON.keys()].sort());
-    expect(LINES.flatMap(l => l.stops.filter(s => s.open).map(s => s.id)).sort()).toEqual([...LESSON.keys()].sort());
+  });
+
+  it('gives a path no two stops with the same name', () => {
+    for (const p of PATHS) {
+      const names = p.levels.flatMap(l => l.stops.map(s => s.name));
+      expect(new Set(names).size, p.name).toBe(names.length);
+    }
   });
 });
