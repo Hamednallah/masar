@@ -8,19 +8,22 @@ export interface LShape { id: string; kind: 'state' | 'start' | 'end' | 'choice'
 export interface LLabel { text: string; cx: number; cy: number; w: number; h: number }
 export interface LMove { i: number; pts: Pt[]; ux: number; uy: number; label?: LLabel; mark?: Mark; mid: Pt }
 export interface StLayout { view: { x: number; y: number; w: number; h: number }; shapes: LShape[]; moves: LMove[]; note?: { x: number; y: number; w: number; h: number; lines: string[] }; problems: string[] }
-interface Box { x0: number; y0: number; x1: number; y1: number }
+export interface Box { x0: number; y0: number; x1: number; y1: number }
+
+/** What a line is clipped against: a state shape, or a square-cornered box of a table or class. */
+export interface Clip { kind: LShape['kind'] | 'box'; x: number; y: number; w: number; h: number }
 
 /** Zero on the border, negative inside, growing along any ray out of the centre. */
-function gauge(s: LShape, q: Pt) {
+function gauge(s: Clip, q: Pt) {
   const dx = Math.abs(q.x - s.x), dy = Math.abs(q.y - s.y);
-  if (s.kind === 'state') {
-    const ax = dx - (s.w / 2 - CORNER), ay = dy - (s.h / 2 - CORNER);
-    return Math.hypot(Math.max(ax, 0), Math.max(ay, 0)) + Math.min(Math.max(ax, ay), 0) - CORNER;
+  if (s.kind === 'state' || s.kind === 'box') {
+    const k = s.kind === 'box' ? 0 : CORNER, ax = dx - (s.w / 2 - k), ay = dy - (s.h / 2 - k);
+    return Math.hypot(Math.max(ax, 0), Math.max(ay, 0)) + Math.min(Math.max(ax, ay), 0) - k;
   }
   return s.kind === 'choice' ? dx / (s.w / 2) + dy / (s.h / 2) - 1 : Math.hypot(dx, dy) - s.w / 2;
 }
 
-function border(s: LShape, toward: Pt, from: Pt = s): Pt {
+export function border(s: Clip, toward: Pt, from: Pt = s): Pt {
   const dx = toward.x - from.x, dy = toward.y - from.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
   let lo = 0, hi = SHEET.w;
   for (let k = 0; k < 40; k++) {
@@ -31,8 +34,8 @@ function border(s: LShape, toward: Pt, from: Pt = s): Pt {
   return { x: Math.round((from.x + ux * lo) * 100) / 100, y: Math.round((from.y + uy * lo) * 100) / 100 };
 }
 
-const overlap = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-const crosses = (a: Pt, b: Pt, r: Box) => {
+export const overlap = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+export const crosses = (a: Pt, b: Pt, r: Box) => {
   const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3);
   for (let t = 0; t <= n; t++) {
     const x = a.x + ((b.x - a.x) * t) / n, y = a.y + ((b.y - a.y) * t) / n;
@@ -42,6 +45,21 @@ const crosses = (a: Pt, b: Pt, r: Box) => {
 };
 
 const box = (s: LShape): Box => ({ x0: s.x - s.w / 2, y0: s.y - s.h / 2, x1: s.x + s.w / 2, y1: s.y + s.h / 2 });
+
+export interface Seg { p: Pt; q: Pt; len: number }
+export const segments = (pts: Pt[]): Seg[] => pts.slice(1).map((q, k) => ({ p: pts[k], q, len: Math.hypot(q.x - pts[k].x, q.y - pts[k].y) }));
+export const labelBox = (l: LLabel): Box => ({ x0: l.cx - l.w / 2, y0: l.cy - l.h / 2, x1: l.cx + l.w / 2, y1: l.cy + l.h / 2 });
+/** Places beside a segment for a label, nearest the middle first: above or right of it, then the other side. `out` is the side a pair of lines leans away from. */
+export function labelTries(text: string, seg: Seg, out?: Pt, gap = 8): LLabel[] {
+  const w = Math.ceil(textW(text, LABEL_PX)) + 8, h = 24;
+  let nx = -(seg.q.y - seg.p.y) / seg.len, ny = (seg.q.x - seg.p.x) / seg.len;
+  if (ny > 0 || (ny === 0 && nx < 0)) { nx = -nx; ny = -ny; }
+  const first = out && nx * out.x + ny * out.y < 0 ? -1 : 1, off = Math.abs(nx) * (w / 2) + Math.abs(ny) * (h / 2) + gap;
+  return [0.5, 0.35, 0.65].flatMap(t => [first, -first].map(side => {
+    const cx = seg.p.x + (seg.q.x - seg.p.x) * t + nx * off * side, cy = seg.p.y + (seg.q.y - seg.p.y) * t + ny * off * side;
+    return { text, cx: Math.round(cx), cy: Math.round(cy), w, h };
+  }));
+}
 
 /** A loop on the right of the state, or on its top when a state or another line is in the way. */
 function selfLoop(s: LShape, others: Box[], lines: Pt[][], lw: number): Pt[] {
@@ -80,7 +98,7 @@ export function layoutState(c: StateChart): StLayout {
   });
   // The segment a label and a mark sit on: the longest, or the far side of a loop.
   const segs = moves.map((m, i) => {
-    const all = m.pts.slice(1).map((q, k) => ({ p: m.pts[k], q, len: Math.hypot(q.x - m.pts[k].x, q.y - m.pts[k].y) }));
+    const all = segments(m.pts);
     const seg = c.moves[i].from === c.moves[i].to ? all[1] : [...all].sort((x, y) => y.len - x.len)[0];
     m.mid = { x: (seg.p.x + seg.q.x) / 2, y: (seg.p.y + seg.q.y) / 2 };
     return seg;
@@ -93,20 +111,11 @@ export function layoutState(c: StateChart): StLayout {
 
   c.moves.forEach((m, i) => {
     if (!m.text) return;
-    const w = Math.ceil(textW(m.text, LABEL_PX)) + 8, h = 24, seg = segs[i];
-    let nx = -(seg.q.y - seg.p.y) / seg.len, ny = (seg.q.x - seg.p.x) / seg.len;
-    if (ny > 0 || (ny === 0 && nx < 0)) { nx = -nx; ny = -ny; }
-    const out = sides[i], first = out && nx * out.x + ny * out.y < 0 ? -1 : 1;
-    const off = Math.abs(nx) * (w / 2) + Math.abs(ny) * (h / 2) + 8;
-    const tries = [0.5, 0.35, 0.65].flatMap(t => [first, -first].map(side => {
-      const cx = seg.p.x + (seg.q.x - seg.p.x) * t + nx * off * side, cy = seg.p.y + (seg.q.y - seg.p.y) * t + ny * off * side;
-      return { text: m.text!, cx: Math.round(cx), cy: Math.round(cy), w, h };
-    }));
-    const lbox = (l: LLabel): Box => ({ x0: l.cx - l.w / 2, y0: l.cy - l.h / 2, x1: l.cx + l.w / 2, y1: l.cy + l.h / 2 });
-    const found = tries.find(l => clear(lbox(l)));
+    const tries = labelTries(m.text, segs[i], sides[i]);
+    const found = tries.find(l => clear(labelBox(l)));
     if (!found) problems.push(`the label "${m.text}" of the move from ${m.from} to ${m.to} has no free place`);
     const label = found ?? tries[0];
-    placed.push(lbox(label));
+    placed.push(labelBox(label));
     moves[i].label = label;
   });
 

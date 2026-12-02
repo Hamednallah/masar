@@ -1,0 +1,29 @@
+<svg class="sx" [attr.viewBox]="v().viewBox" role="img" [attr.aria-label]="caption()" [style.--per]="v().per + 's'" [style.--w]="v().view.w">
+  @for (b of v().boxes; track b.id) {
+    <g [class]="'shape ' + (b.mark ?? '')" data-kind="box">
+      <path class="box" [attr.d]="b.box" />
+      <path class="tint" [attr.d]="b.tint" />
+      @for (r of b.rules; track $index) { <path class="ln" [attr.d]="r" /> }
+      @for (g of b.badge; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }
+    </g>
+    <g class="words">
+      @for (t of b.texts; track $index) { <text [attr.class]="t.cls + (t.mark ? ' ' + t.mark : '')" [attr.x]="t.x" [attr.y]="t.y">{{ t.t }}</text> }
+    </g>
+  }
+  @for (m of v().lines; track m.i) {
+    <g [class]="'item line ' + (m.mark ?? '')" [style.--i]="m.i">
+      <path [attr.class]="m.dashed ? 'ln dash' : 'ln'" [attr.d]="m.d" />
+      @for (g of m.marks; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }
+      @for (g of m.badge; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }
+      @for (e of m.ends; track $index) { @if (e.mult; as t) { <text class="mt mid" [attr.x]="t.cx" [attr.y]="t.cy + 6">{{ t.text }}</text> } }
+      @if (m.label; as t) { <text class="mt mid" [attr.x]="t.cx" [attr.y]="t.cy + 6">{{ t.text }}</text> }
+    </g>
+  }
+  @if (v().note; as n) {
+    <g class="note">
+      <path class="note" [attr.d]="n.d" /><path class="note" [attr.d]="n.fold" />
+      @for (t of n.lines; track $index) { <text class="small" [attr.x]="n.x + 12" [attr.y]="n.y + 28 + $index * 24">{{ t }}</text> }
+    </g>
+  }
+</svg>
+<ol class="sr">@for (w of words(); track $index) { <li>{{ w }}</li> }</ol>

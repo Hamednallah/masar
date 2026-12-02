@@ -1,4 +1,4 @@
-import type { Mark } from '../core/model';
+import type { Cardinality, Mark } from '../core/model';
 
 /** Path data for the marks of UML 2.5.1. The sheets and the key under them both draw from here. */
 const r = (n: number) => Math.round(n * 100) / 100;
@@ -38,3 +38,27 @@ export const badge = (mark: Mark | undefined, x: number, y: number): { c: string
     : mark === 'bad'
       ? [{ c: 'solid', d: ring(x, y, 9) }, { c: 'tick', d: `M${r(x - 3.5)} ${r(y - 3.5)}L${r(x + 3.5)} ${r(y + 3.5)}M${r(x + 3.5)} ${r(y - 3.5)}L${r(x - 3.5)} ${r(y + 3.5)}` }]
       : [];
+
+export type Glyph = { c: string; d: string };
+/** The end of a line: crow's foot marks for a table, a diamond, a triangle or an open head for a class. */
+export type EndMark = Cardinality | 'composition' | 'aggregation' | 'generalization' | 'open';
+const HALF = 11, BAR = 12, FOOT = 20, AFTER_BAR = 26, AFTER_FOOT = 30, HOLE = 7;
+const LEN: Record<EndMark, number> = { '1': AFTER_BAR, '0..1': AFTER_BAR + HOLE, '1..*': AFTER_FOOT, '0..*': AFTER_FOOT + HOLE, composition: 24, aggregation: 24, generalization: 20, open: 14 };
+/** How far a mark reaches along the line from the border of its box. */
+export const markLen = (m: EndMark | undefined) => (m ? LEN[m] : 0);
+
+/** The mark at a line's end on (x, y), where (ux, uy) points along the line away from the box: the maximum next to the box, the minimum after it. */
+export function endMark(x: number, y: number, ux: number, uy: number, m: EndMark): Glyph[] {
+  const at = (d: number, w: number) => `${r(x + ux * d - uy * w)} ${r(y + uy * d + ux * w)}`;
+  const bar = (d: number) => `M${at(d, -HALF)}L${at(d, HALF)}`, foot = `M${at(0, -HALF)}L${at(FOOT, 0)}L${at(0, HALF)}`;
+  const hole = (d: number) => ({ c: 'hole', d: ring(x + ux * d, y + uy * d, HOLE) });
+  switch (m) {
+    case '1': return [{ c: 'ln', d: bar(BAR) + bar(AFTER_BAR) }];
+    case '0..1': return [{ c: 'ln', d: bar(BAR) }, hole(AFTER_BAR)];
+    case '1..*': return [{ c: 'ln', d: foot + bar(AFTER_FOOT) }];
+    case '0..*': return [{ c: 'ln', d: foot }, hole(AFTER_FOOT)];
+    case 'generalization': return [{ c: 'hole', d: `M${at(0, 0)}L${at(20, 10)}L${at(20, -10)}Z` }];
+    case 'open': return [{ c: 'head open', d: openHead(x, y, -ux, -uy) }];
+    default: return [{ c: m === 'composition' ? 'solid' : 'hole', d: `M${at(0, 0)}L${at(12, 8)}L${at(24, 0)}L${at(12, -8)}Z` }];
+  }
+}
