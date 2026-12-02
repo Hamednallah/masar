@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChartMove, ChartState, SeqItem, SeqMessage, Sequence, StateChart } from './model';
+import type { ChartMove, ChartState, ClassBox, ClassDiagram, ClassLink, ErDiagram, ErEntity, ErLink, ErRow, SeqItem, SeqMessage, Sequence, StateChart } from './model';
 import { notation, pairing } from './notation';
 
 const life = (...ids: string[]) => ids.map(id => ({ id, label: id.toUpperCase() }));
@@ -237,5 +237,163 @@ describe('state notation', () => {
   });
   it('rejects a move to or from an unknown state', () => {
     expect(notation({ ...base(), moves: [...base().moves, mv('One', 'Nowhere', 'x')] })).toEqual(['unknown state Nowhere in a move']);
+  });
+});
+
+const pk: ErRow = { key: 'PK', name: 'id', type: 'uuid' };
+const fk = (name = 'dealer_id'): ErRow => ({ key: 'FK', name, type: 'not null' });
+const ent = (id: string, x: number, y: number, rows: ErRow[], extra: Partial<ErEntity> = {}): ErEntity => ({ id, x, y, name: id, rows, ...extra });
+const rel = (a: string, b: string, ends: ErLink['ends'] = ['1', '0..*'], extra: Partial<ErLink> = {}): ErLink => ({ a, b, ends, label: 'owns', ...extra });
+const er = (): ErDiagram => ({ type: 'er', entities: [ent('dealers', 150, 260, [pk, { name: 'name', type: 'text' }]), ent('vehicles', 600, 260, [pk, fk()])], links: [rel('dealers', 'vehicles')] });
+const withEntity = (id: string, set: Partial<ErEntity>): ErDiagram => ({ ...er(), entities: er().entities.map(e => (e.id === id ? { ...e, ...set } : e)) });
+const withRows = (rows: ErRow[], id = 'dealers'): ErDiagram => ({ ...er(), entities: er().entities.map(e => (e.id === id ? { ...e, rows } : e)) });
+
+describe('er notation', () => {
+  it('accepts two tables with a one-to-many line between them', () => {
+    expect(notation(er())).toEqual([]);
+  });
+  it('rejects a line to or from an unknown entity', () => {
+    expect(notation({ ...er(), links: [rel('dealers', 'zz')] })).toEqual(['unknown entity zz in a link']);
+    expect(notation({ ...er(), links: [rel('zz', 'vehicles')] })).toEqual(['unknown entity zz in a link']);
+  });
+  it('wants one of the four marks at both ends of every line', () => {
+    const bad = ['the line from dealers to vehicles needs one of 1, 0..1, 1..* or 0..* at each end'];
+    expect(notation({ ...er(), links: [{ ...rel('dealers', 'vehicles'), ends: ['1', undefined] as never }] })).toEqual(bad);
+    expect(notation({ ...er(), links: [{ ...rel('dealers', 'vehicles'), ends: ['0..n', '0..*'] as never }] })).toEqual(bad);
+    expect(notation({ ...er(), links: [{ ...rel('dealers', 'vehicles'), ends: undefined as never }] })).toEqual(bad);
+    expect(notation({ ...er(), links: [{ ...rel('dealers', 'vehicles'), ends: ['1'] as never }] })).toEqual(bad);
+    expect(notation({ ...er(), links: [{ ...rel('dealers', 'vehicles'), ends: ['1', '0..*', '1'] as never }] })).toEqual(bad);
+  });
+  it('wants a PK row in every entity, and counts a row that is PK and FK', () => {
+    expect(notation(withRows([{ name: 'name', type: 'text' }]))).toEqual(['dealers has no PK row']);
+    expect(notation(withRows([{ key: 'PK,FK', name: 'id', type: 'uuid' }]))).toEqual([]);
+  });
+  it('counts a row that is PK and FK as the FK row of the many side', () => {
+    expect(notation(withRows([{ key: 'PK,FK', name: 'dealer_id' }], 'vehicles'))).toEqual([]);
+  });
+  it('wants an FK row on the many side of a one-to-many, in whichever end it stands', () => {
+    const noFk = 'FK rows on vehicles: 0, lines where it is the many side: 1';
+    expect(notation(withRows([pk], 'vehicles'))).toEqual([noFk]);
+    expect(notation({ ...withRows([pk], 'vehicles'), links: [rel('vehicles', 'dealers', ['0..*', '1'])] })).toEqual([noFk]);
+    expect(notation({ ...er(), links: [rel('dealers', 'vehicles', ['0..1', '1..*'])] })).toEqual([]);
+  });
+  it('wants one FK row for each line that makes the table the many side', () => {
+    const two: ErDiagram = { ...er(), entities: [...er().entities, ent('owners', 150, 60, [pk])], links: [rel('dealers', 'vehicles'), rel('owners', 'vehicles')] };
+    expect(notation(two)).toEqual(['FK rows on vehicles: 1, lines where it is the many side: 2']);
+    expect(notation({ ...two, entities: two.entities.map(e => (e.id === 'vehicles' ? { ...e, rows: [pk, fk(), fk('owner_id')] } : e)) })).toEqual([]);
+  });
+  it('asks nothing of a one-to-one line or a many-to-many line', () => {
+    const plain = withRows([pk], 'vehicles');
+    expect(notation({ ...plain, links: [rel('dealers', 'vehicles', ['1', '0..1'])] })).toEqual([]);
+    expect(notation({ ...plain, links: [rel('dealers', 'vehicles', ['0..*', '1..*'])] })).toEqual([]);
+  });
+  it('rejects a duplicate entity id', () => {
+    expect(notation({ ...er(), entities: [...er().entities, ent('dealers', 150, 100, [pk])] })).toEqual(['duplicate entity id dealers']);
+  });
+  it('does not draw a line from a table to itself', () => {
+    expect(notation({ ...er(), links: [rel('dealers', 'dealers', ['1', '0..1'])] })).toEqual(['the line from dealers to itself is not drawn']);
+  });
+  it('allows names of 24 characters, a type of 14 and a line label of 24, and no more', () => {
+    const long = (n: number) => 'x'.repeat(n);
+    expect(notation({ ...er(), entities: [ent(long(24), 500, 260, [pk, { name: long(24), type: long(14) }])], links: [] })).toEqual([]);
+    expect(notation({ ...er(), entities: [ent('a', 500, 260, [pk], { name: long(25) })], links: [] })).toEqual([`table name over 24 characters: ${long(25)}`]);
+    const lone = (rows: ErRow[]): ErDiagram => ({ ...er(), entities: [ent('a', 500, 260, rows)], links: [] });
+    expect(notation(lone([pk, { name: long(25) }]))).toEqual([`column name over 24 characters: ${long(25)}`]);
+    expect(notation(lone([pk, { name: 'a', type: long(15) }]))).toEqual([`type over 14 characters: ${long(15)}`]);
+    expect(notation({ ...er(), links: [rel('dealers', 'vehicles', ['1', '0..*'], { label: long(24) })] })).toEqual([]);
+    expect(notation({ ...er(), links: [rel('dealers', 'vehicles', ['1', '0..*'], { label: long(25) })] })).toEqual([`line label over 24 characters: ${long(25)}`]);
+  });
+  it('allows 8 rows in a table and no more', () => {
+    const rows = (n: number) => [pk, ...Array.from({ length: n - 1 }, (_, i) => ({ name: `c${i}` }))];
+    expect(notation(withRows(rows(8)))).toEqual([]);
+    expect(notation(withRows(rows(9)))).toEqual(['dealers has 9 rows, want at most 8']);
+  });
+  it('keeps two tables 40 apart edge to edge and every table, bend and the note inside the sheet', () => {
+    const at = (x: number) => notation({ ...er(), entities: er().entities.map(e => (e.id === 'vehicles' ? { ...e, x } : e)) });
+    expect(at(600)).toEqual([]);
+    expect(at(300)).toEqual(['dealers and vehicles are closer than 40']);
+    expect(at(1100)).toEqual(['vehicles leaves the 1120 x 520 sheet']);
+    expect(notation(withEntity('dealers', { y: 40 }))).toEqual(['dealers leaves the 1120 x 520 sheet']);
+    expect(notation(withEntity('dealers', { y: 480 }))).toEqual(['dealers leaves the 1120 x 520 sheet']);
+    expect(notation({ ...er(), links: [rel('dealers', 'vehicles', ['1', '0..*'], { via: [[500, 530]] })] })).toEqual(['a bend from dealers to vehicles leaves the sheet']);
+    const note = (x: number) => notation({ ...er(), note: { x, y: 400, text: 'x'.repeat(10) } });
+    expect([note(976), note(977)]).toEqual([[], ['the note leaves the sheet']]);
+  });
+});
+
+const box = (id: string, x: number, y: number, extra: Partial<ClassBox> = {}): ClassBox => ({ id, x, y, name: id, attrs: ['id: Long'], ...extra });
+const tie = (kind: ClassLink['kind'], from: string, to: string, extra: Partial<ClassLink> = {}): ClassLink => ({ kind, from, to, ...extra });
+const klass = (links: ClassLink[] = [tie('composition', 'Order', 'OrderLine', { mult: ['1', '*'] })]): ClassDiagram => ({ type: 'class', classes: [box('Order', 300, 260, { stereotype: 'entity', ops: ['total(): long'] }), box('OrderLine', 800, 260)], links });
+const withBox = (extra: Partial<ClassBox>): ClassDiagram => ({ ...klass(), classes: klass().classes.map(c => (c.id === 'Order' ? { ...c, ...extra } : c)) });
+
+describe('class notation', () => {
+  it('accepts two classes with a composition between them', () => {
+    expect(notation(klass())).toEqual([]);
+  });
+  it('rejects a line to or from an unknown class and a duplicate class id', () => {
+    expect(notation(klass([tie('dependency', 'Order', 'zz')]))).toEqual(['unknown class zz in a link']);
+    expect(notation({ ...klass(), classes: [...klass().classes, box('Order', 300, 60)] })).toEqual(['duplicate class id Order']);
+  });
+  it('does not draw a line from a class to itself', () => {
+    expect(notation(klass([tie('dependency', 'Order', 'Order')]))).toEqual(['the link from Order to itself is not drawn']);
+  });
+  it('allows the multiplicities 1, 0..1, * and 1..* and nothing else', () => {
+    for (const m of ['1', '0..1', '*', '1..*'] as const) expect(notation(klass([tie('association', 'Order', 'OrderLine', { mult: [m, m] })])), m).toEqual([]);
+    for (const m of ['0..*', 'n', '2', '', '1..n']) expect(notation(klass([tie('association', 'Order', 'OrderLine', { mult: ['1', m as never] })])), m).toEqual([`multiplicity "${m}" on the link from Order to OrderLine is not 1, 0..1, * or 1..*`]);
+  });
+  it('wants a multiplicity at both ends of an association, a composition and an aggregation', () => {
+    for (const kind of ['association', 'composition', 'aggregation'] as const) {
+      expect(notation(klass([tie(kind, 'Order', 'OrderLine')])), kind).toEqual([`the ${kind} from Order to OrderLine needs a multiplicity at both ends`]);
+      expect(notation(klass([tie(kind, 'Order', 'OrderLine', { mult: ['1', undefined] as never })])), kind).toEqual([`the ${kind} from Order to OrderLine needs a multiplicity at both ends`]);
+    }
+  });
+  it('gives a generalization and a dependency no multiplicity', () => {
+    for (const kind of ['generalization', 'dependency'] as const) {
+      expect(notation(klass([tie(kind, 'OrderLine', 'Order')])), kind).toEqual([]);
+      expect(notation(klass([tie(kind, 'OrderLine', 'Order', { mult: ['1', '*'] })])), kind).toEqual([`the ${kind} from OrderLine to Order has no multiplicity`]);
+    }
+  });
+  it('gives the whole of a composition the multiplicity 1 or 0..1', () => {
+    expect(notation(klass([tie('composition', 'Order', 'OrderLine', { mult: ['0..1', '*'] })]))).toEqual([]);
+    expect(notation(klass([tie('composition', 'Order', 'OrderLine', { mult: ['*', '*'] })]))).toEqual(['the whole of the composition from Order to OrderLine has more than one: want 1 or 0..1']);
+    expect(notation(klass([tie('aggregation', 'Order', 'OrderLine', { mult: ['*', '*'] })]))).toEqual([]);
+  });
+  it('lets a part have at most one composition owner, and any number of aggregations', () => {
+    const three = { ...klass(), classes: [...klass().classes, box('Cart', 300, 60)] };
+    const owner = (from: string, kind: ClassLink['kind'] = 'composition') => tie(kind, from, 'OrderLine', { mult: ['1', '*'] });
+    expect(notation({ ...three, links: [owner('Order'), owner('Cart')] })).toEqual(['OrderLine has 2 composition owners, want at most 1']);
+    expect(notation({ ...three, links: [owner('Order'), owner('Cart', 'aggregation')] })).toEqual([]);
+  });
+  it('writes an attribute as name: Type and an operation as name(): Type', () => {
+    expect(notation(withBox({ attrs: ['+id: Long', '- lines: List<OrderLine>'], ops: ['+ add(l: OrderLine): void'] }))).toEqual([]);
+    expect(notation(withBox({ attrs: ['id Long'] }))).toEqual(['attribute is not name: Type: id Long']);
+    expect(notation(withBox({ ops: ['total()'] }))).toEqual(['operation is not name(): Type: total()']);
+    expect(notation(withBox({ ops: ['total: long'] }))).toEqual(['operation is not name(): Type: total: long']);
+  });
+  it('writes a stereotype without its guillemets, since the drawing adds them', () => {
+    for (const s of ['<<entity>>', 'entity>>', '<<entity']) expect(notation(withBox({ stereotype: s }))).toEqual([`stereotype has brackets, the drawing adds them: ${s}`]);
+  });
+  it('allows a class name of 24 characters, a line of 30 and a link label of 24, and no more', () => {
+    const long = (n: number) => 'x'.repeat(n);
+    const attr = (n: number) => `a: ${long(n - 3)}`;
+    expect(notation(withBox({ name: long(24), attrs: [attr(30)] }))).toEqual([]);
+    expect(notation(withBox({ name: long(25) }))).toEqual([`class name over 24 characters: ${long(25)}`]);
+    expect(notation(withBox({ attrs: [attr(31)] }))).toEqual([`line over 30 characters: ${attr(31)}`]);
+    expect(notation(klass([tie('association', 'Order', 'OrderLine', { mult: ['1', '*'], label: long(24) })]))).toEqual([]);
+    expect(notation(klass([tie('association', 'Order', 'OrderLine', { mult: ['1', '*'], label: long(25) })]))).toEqual([`line label over 24 characters: ${long(25)}`]);
+  });
+  it('allows 8 lines in a compartment and no more', () => {
+    const lines = (n: number) => Array.from({ length: n }, (_, i) => `a${i}: int`);
+    expect(notation(withBox({ attrs: lines(8) }))).toEqual([]);
+    expect(notation(withBox({ attrs: lines(9) }))).toEqual(['Order has 9 attributes, want at most 8']);
+    expect(notation(withBox({ ops: lines(9).map(l => l.replace(':', '():')) }))).toEqual(['Order has 9 operations, want at most 8']);
+  });
+  it('keeps two classes 40 apart edge to edge and every class, bend and the note inside the sheet', () => {
+    const at = (x: number) => notation({ ...klass(), classes: klass().classes.map(c => (c.id === 'OrderLine' ? { ...c, x } : c)) });
+    expect(at(800)).toEqual([]);
+    expect(at(400)).toEqual(['Order and OrderLine are closer than 40']);
+    expect(at(1100)).toEqual(['OrderLine leaves the 1120 x 520 sheet']);
+    expect(notation(klass([tie('composition', 'Order', 'OrderLine', { mult: ['1', '*'], via: [[500, 530]] })]))).toEqual(['a bend from Order to OrderLine leaves the sheet']);
+    expect(notation({ ...klass(), note: { x: 1000, y: 300, text: 'a note that sticks out of the page' } })).toEqual(['the note leaves the sheet']);
   });
 });

@@ -1,11 +1,12 @@
 import { Component, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import type { Sheet } from '../core/model';
 import { reducedMotion } from '../core/motion';
+import { BoxesView } from './boxes';
 import { SequenceView } from './sequence';
 import { StateView } from './state';
 
-/** A flat UML drawing on paper, laid on the bench mat. One component for both kinds, switched on the type. */
-@Component({ selector: 'app-sheet', imports: [SequenceView, StateView], templateUrl: './sheet.html', styleUrl: './sheet.css', encapsulation: ViewEncapsulation.None })
+/** A flat UML drawing on paper, laid on the bench mat. One component for every kind, switched on the type. */
+@Component({ selector: 'app-sheet', imports: [SequenceView, StateView, BoxesView], templateUrl: './sheet.html', styleUrl: './sheet.css', encapsulation: ViewEncapsulation.None })
 export class SheetView {
   readonly sheet = input.required<Sheet>();
   readonly caption = input('');

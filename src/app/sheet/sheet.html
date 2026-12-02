@@ -2,7 +2,7 @@
   <div #paper class="paper sx" role="region" [attr.tabindex]="scrolls() ? 0 : null" [attr.aria-label]="scrolls() ? 'Diagram, scrolls' : 'Diagram'" [class.paused]="paused()">
     @for (k of [run()]; track k) {
       @let s = sheet();
-      @if (s.type === 'sequence') { <app-sequence [sheet]="s" [caption]="caption()" /> } @else { <app-state [sheet]="s" [caption]="caption()" /> }
+      @if (s.type === 'sequence') { <app-sequence [sheet]="s" [caption]="caption()" /> } @else if (s.type === 'state') { <app-state [sheet]="s" [caption]="caption()" /> } @else { <app-boxes [sheet]="s" [caption]="caption()" /> }
     }
   </div>
 </div>

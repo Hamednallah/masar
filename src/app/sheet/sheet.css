@@ -23,6 +23,11 @@ app-sheet .paper:focus-visible { outline: 3px solid #fff; outline-offset: 3px; b
 .sx .hot .ln, .sx .hot .open { stroke-width: 3; }
 .sx .dash, .sx .cut { stroke-dasharray: 7 6; }
 .sx .solid { fill: var(--mk); stroke: none; }
+.sx .hole { fill: var(--paper); stroke: var(--mk); stroke-width: 2; stroke-linejoin: round; }
+.sx .tint { fill: var(--soft); stroke: none; }
+.sx .end { text-anchor: end; }
+.sx .k { font-weight: 750; }
+.sx .small.hot { fill: var(--mt); }
 .sx .life { stroke: var(--life); stroke-width: 2; stroke-dasharray: 7 6; }
 .sx .head-box { fill: var(--soft); stroke: var(--graph); stroke-width: 2; }
 .sx .bar { fill: var(--soft); stroke: var(--graph); stroke-width: 1.6; }
