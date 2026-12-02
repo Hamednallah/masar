@@ -7,14 +7,18 @@ import type { SceneState } from '../core/model';
 import { Store } from '../core/store';
 import { NAMES, PARTS } from '../scene/parts';
 import { Scene } from '../scene/scene';
+import { keyOf } from '../sheet/key';
+import { SheetView } from '../sheet/sheet';
 
-@Component({ selector: 'app-lesson', imports: [Scene, RouterLink], templateUrl: './lesson.html', styleUrls: ['./lesson.css', '../scene/parts.css'], host: { '(document:keydown)': 'key($event)' } })
+@Component({ selector: 'app-lesson', imports: [Scene, SheetView, RouterLink], templateUrl: './lesson.html', styleUrls: ['./lesson.css', '../scene/parts.css'], host: { '(document:keydown)': 'key($event)' } })
 export class LessonPage {
   readonly id = input.required<string>();
   readonly content = input<Loaded>();
   readonly store = inject(Store);
   private readonly title = inject(Title);
   readonly scene = viewChild(Scene);
+  readonly sheet = viewChild(SheetView);
+  readonly stage = computed(() => this.scene() ?? this.sheet());
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly injector = inject(Injector);
   readonly gated = computed(() => !!this.question() && this.picked() !== this.question().answer);
@@ -22,6 +26,7 @@ export class LessonPage {
   readonly parts = PARTS;
   readonly names = NAMES;
   readonly lesson = computed(() => this.content()?.lessons.find(l => l.id === this.id()));
+  readonly notation = computed(() => keyOf(this.state().sheet!));
   readonly kinds = computed(() => [...new Set(this.lesson()?.nodes.map(n => n.kind))]);
   readonly path = computed(() => PATH_OF.get(this.id()));
   /** Steps, then one stop per question, then the last stop: master it. */
@@ -73,10 +78,10 @@ export class LessonPage {
   }
   replay() {
     this.paused.set(false);
-    this.scene()?.replay();
+    this.stage()?.replay();
   }
   key(e: KeyboardEvent) {
-    const inField = e.target instanceof Element && e.target.closest('pre, input, textarea, select');
+    const inField = e.target instanceof Element && e.target.closest('pre, input, textarea, select, .paper');
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || inField || !this.lesson()) return;
     if (e.key === 'ArrowRight') this.go(this.step() + 1);
     else if (e.key === 'ArrowLeft') this.go(this.step() - 1);

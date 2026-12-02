@@ -8,7 +8,20 @@ export interface Flow { path: string[]; label?: string; tone?: Tone; at?: number
 export interface Meter { label: string; value: string; pct: number; bad?: boolean }
 /** A lever on the bench. Flipping it lays its state over the step. */
 export interface Lever { label: string; then: string; set: Partial<SceneState> }
+export type Mark = 'hot' | 'ok' | 'bad' | 'off';
+export interface SeqMessage { from: string; to: string; text: string; kind: 'call' | 'async' | 'reply'; mark?: Mark }
+export interface SeqFrame { frame: 'loop' | 'alt' | 'opt' | 'par'; parts: { guard: string; items: SeqItem[] }[] }
+export interface SeqStop { stop: string }
+export interface SeqNote { note: string; at: string }
+export type SeqItem = SeqMessage | SeqFrame | SeqStop | SeqNote;
+export interface Sequence { type: 'sequence'; lifelines: { id: string; label: string }[]; items: SeqItem[] }
+export interface ChartState { id: string; x: number; y: number; label?: string; kind?: 'start' | 'end' | 'choice'; mark?: Mark }
+export interface ChartMove { from: string; to: string; text?: string; via?: [number, number][]; mark?: Mark }
+export interface StateChart { type: 'state'; states: ChartState[]; moves: ChartMove[]; note?: { x: number; y: number; text: string } }
+/** A flat UML drawing. A step carries one, and a lever's `set.sheet` replaces it whole. */
+export type Sheet = Sequence | StateChart;
 export interface SceneState {
+  sheet?: Sheet;
   on?: string[];
   hot?: string[];
   down?: string[];

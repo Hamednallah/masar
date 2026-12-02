@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LESSON } from '../content/all';
 import { load } from '../content/load';
 import { PATH_OF } from '../content/paths';
 import { NAMES, PARTS } from '../scene/parts';
+import { keyOf } from '../sheet/key';
 import { LessonPage } from './lesson';
 
 beforeEach(() => {
@@ -81,4 +82,79 @@ it('lists the kinds of the bench in a closed key under it, once each, with a tex
 
 it('names every kind that has a part', () => {
   expect(Object.keys(NAMES).sort()).toEqual(Object.keys(PARTS).sort());
+});
+
+describe('a step with a sheet', () => {
+  const l = LESSON.get('outbox-deep')!, withSheet = l.steps.findIndex(s => s.sheet), crash = l.steps.findIndex(s => s.title === 'A crash makes a copy');
+  const stage = (f: { nativeElement: HTMLElement }) => ({ scene: f.nativeElement.querySelector('app-scene'), sheet: f.nativeElement.querySelector('app-sheet') });
+
+  it('shows the sheet in place of the bench, and the bench again on a step without one', async () => {
+    const f = await open('outbox-deep'), c = f.componentInstance;
+    c.go(withSheet);
+    f.detectChanges();
+    expect(stage(f)).toMatchObject({ scene: null });
+    expect(stage(f).sheet).not.toBeNull();
+    c.go(crash);
+    f.detectChanges();
+    expect(stage(f).sheet).toBeNull();
+    expect(stage(f).scene).not.toBeNull();
+  });
+  it('lets a lever replace the bench with a sheet, and back', async () => {
+    const f = await open('outbox-deep'), c = f.componentInstance, lever = l.steps[crash].levers![0];
+    c.go(crash);
+    c.flip(0);
+    f.detectChanges();
+    expect(c.state().sheet).toBe(lever.set.sheet);
+    expect(stage(f).scene).toBeNull();
+    expect(stage(f).sheet).not.toBeNull();
+    c.flip(0);
+    f.detectChanges();
+    expect(c.state().sheet).toBeUndefined();
+    expect(stage(f).scene).not.toBeNull();
+  });
+  it('lets a lever replace one sheet with another, whole', async () => {
+    const j = LESSON.get('jpa-states')!, f = await open('jpa-states'), c = f.componentInstance;
+    expect(j.steps[0].sheet!.type).toBe('state');
+    c.flip(0);
+    f.detectChanges();
+    expect(c.state().sheet).toBe(j.steps[0].levers![0].set.sheet);
+    expect(c.state().sheet!.type).toBe('sequence');
+    expect(f.nativeElement.querySelector('app-state')).toBeNull();
+    expect(f.nativeElement.querySelector('app-sequence')).not.toBeNull();
+  });
+  it('lists the notation of the sheet in the key, and the parts of the bench when there is none', async () => {
+    const f = await open('outbox-deep'), c = f.componentInstance;
+    const labels = () => [...(f.nativeElement as HTMLElement).querySelectorAll('section.stage > details.legend li')].map(li => li.textContent!.trim());
+    c.go(withSheet);
+    f.detectChanges();
+    expect(labels()).toEqual(keyOf(l.steps[withSheet].sheet!).map(k => k.label));
+    c.go(crash);
+    f.detectChanges();
+    expect(labels()).toEqual([...new Set(l.nodes.map(n => n.kind))].map(k => NAMES[k]));
+  });
+  it('leaves the arrow keys to the scrolling sheet: a key from the focused region does not change the step', async () => {
+    const f = await open('outbox-deep'), c = f.componentInstance;
+    c.go(withSheet);
+    f.detectChanges();
+    for (const key of ['ArrowRight', 'ArrowLeft']) {
+      f.nativeElement.querySelector('[role="region"]').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      expect(c.step()).toBe(withSheet);
+    }
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(c.step()).toBe(withSheet + 1);
+  });
+  it('shows Pause and Replay on a sheet unless the user asks for less motion, as on the bench', async () => {
+    const tools = (f: { nativeElement: HTMLElement }) => f.nativeElement.querySelectorAll('.tools button').length;
+    const still = await open('outbox-deep');
+    still.componentInstance.go(withSheet);
+    still.detectChanges();
+    expect(tools(still)).toBe(0);
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const moving = await open('outbox-deep');
+    moving.componentInstance.go(withSheet);
+    moving.detectChanges();
+    expect(tools(moving)).toBe(2);
+  });
 });

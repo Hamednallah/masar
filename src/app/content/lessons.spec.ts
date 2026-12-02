@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LESSON, LESSONS } from './all';
 import { ORDER, PATHS } from './paths';
 import { SceneState } from '../core/model';
+import { notation } from '../core/notation';
 import { WEEKS } from './plan';
 
 describe('lessons', () => {
@@ -11,6 +12,7 @@ describe('lessons', () => {
     l.edges.flat().forEach(known);
     const linked = new Set(l.edges.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`]));
     const check = (st: SceneState, where: string) => {
+      if (st.sheet) expect(notation(st.sheet), where).toEqual([]);
       [...(st.on ?? []), ...(st.hot ?? []), ...(st.down ?? []), ...Object.keys(st.tags ?? {}), ...Object.keys(st.fill ?? {}), ...(st.cut ?? []).flat()].forEach(known);
       for (const f of st.flows ?? []) {
         f.path.forEach(known);
