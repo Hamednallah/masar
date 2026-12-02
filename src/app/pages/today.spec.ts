@@ -79,7 +79,7 @@ describe('paths', () => {
     try {
       const f = TestBed.createComponent(Today);
       f.detectChanges();
-      expect(text(f.nativeElement, '.paths header p')).toBe('69 of 153 lessons are ready. Empty pegs are planned.');
+      expect(text(f.nativeElement, '.paths header p')).toBe('79 of 153 lessons are ready. Empty pegs are planned.');
     } finally {
       CATALOG.pop(); BY_ID.delete(row.id); ORDER.pop();
     }
