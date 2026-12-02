@@ -1,6 +1,5 @@
-import type { Flow, Lesson, Tone } from '../core/model';
-
-const burst = (path: string[], n: number, tone: Tone = 'bad', gap = 0.22): Flow[] => Array.from({ length: n }, (_, i) => ({ path, tone, at: i * gap, dur: 0.9 }));
+import type { Lesson } from '../core/model';
+import { burst } from './draw';
 
 export const DB: Lesson[] = [
   {

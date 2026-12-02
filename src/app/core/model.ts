@@ -11,7 +11,7 @@ export interface Lever { label: string; then: string; set: Partial<SceneState> }
 export type Mark = 'hot' | 'ok' | 'bad' | 'off';
 export interface SeqMessage { from: string; to: string; text: string; kind: 'call' | 'async' | 'reply'; mark?: Mark }
 export interface SeqFrame { frame: 'loop' | 'alt' | 'opt' | 'par'; parts: { guard: string; items: SeqItem[] }[] }
-export interface SeqStop { stop: string }
+export interface SeqStop { stop: string; mark?: Mark }
 export interface SeqNote { note: string; at: string }
 export type SeqItem = SeqMessage | SeqFrame | SeqStop | SeqNote;
 export interface Sequence { type: 'sequence'; lifelines: { id: string; label: string }[]; items: SeqItem[] }

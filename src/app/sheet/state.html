@@ -1,10 +1,11 @@
-<svg class="sx" [attr.viewBox]="v().viewBox" role="img" [attr.aria-label]="caption()" [style.--per]="v().per + 's'">
+<svg class="sx" [attr.viewBox]="v().viewBox" role="img" [attr.aria-label]="caption()" [style.--per]="v().per + 's'" [style.--w]="v().view.w">
   @for (s of v().shapes; track s.id) {
     <g [class]="'shape ' + (s.mark ?? '')" [attr.data-kind]="s.kind">
       @if (s.box) { <path class="box" [attr.d]="s.box" /> }
       @if (s.outer) { <path class="ln" [attr.d]="s.outer" /> }
       @if (s.dot) { <path class="solid" [attr.d]="s.dot" /> }
       @if (s.label) { <text class="b mid" [attr.x]="s.x" [attr.y]="s.y + 7">{{ s.label }}</text> }
+      @for (g of s.badge; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }
     </g>
   }
   @for (m of v().moves; track m.i) {
@@ -13,6 +14,7 @@
         <path class="ln" [attr.d]="m.d" />
         <path class="head open" [attr.d]="m.head" />
       </g>
+      @for (g of m.badge; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }
       @if (m.label; as t) { <text class="mt mid" [attr.x]="t.cx" [attr.y]="t.cy + 6">{{ t.text }}</text> }
     </g>
   }

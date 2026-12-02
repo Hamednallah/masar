@@ -1,19 +1,19 @@
-<svg class="sx" [attr.viewBox]="v().viewBox" role="img" [attr.aria-label]="caption()" [style.--per]="v().per + 's'">
+<svg class="sx" [attr.viewBox]="v().viewBox" role="img" [attr.aria-label]="caption()" [style.--per]="v().per + 's'" [style.--w]="v().w">
+  @for (x of v().lifelines; track x.id) {
+    <path class="life" [attr.d]="x.d" />
+    <rect class="head-box" [attr.x]="x.hx" y="14" [attr.width]="x.hw" height="46" />
+    <text class="b mid hl" [attr.x]="x.x" y="43">{{ x.label }}</text>
+  }
   @for (f of v().frames; track $index) {
     <g class="frame">
       <rect class="frame-box" [attr.x]="f.x" [attr.y]="f.y" [attr.width]="f.w" [attr.height]="f.h" />
-      <path class="tab" [attr.d]="f.tab" /><text class="small b" [attr.x]="f.x + 10" [attr.y]="f.y + 20">{{ f.op }}</text>
-      @if (f.guard) { <text class="small" [attr.x]="f.x + f.pw + 10" [attr.y]="f.y + 20">[{{ f.guard }}]</text> }
+      <path class="tab" [attr.d]="f.tab" /><text class="small b halo" [attr.x]="f.x + 10" [attr.y]="f.y + 20">{{ f.op }}</text>
+      @if (f.guard) { <text class="small halo" [attr.x]="f.x + f.pw + 10" [attr.y]="f.y + 20">[{{ f.guard }}]</text> }
       @for (c of f.cuts; track $index) {
         <path class="cut" [attr.d]="c.d" />
-        @if (c.guard) { <text class="small" [attr.x]="f.x + 12" [attr.y]="c.y + 22">[{{ c.guard }}]</text> }
+        @if (c.guard) { <text class="small halo" [attr.x]="f.x + 12" [attr.y]="c.y + 22">[{{ c.guard }}]</text> }
       }
     </g>
-  }
-  @for (x of v().lifelines; track x.id) {
-    <path class="life" [attr.d]="x.d" />
-    <rect class="head-box" [attr.x]="x.hx" y="14" [attr.width]="v().headW" height="46" />
-    <text class="b mid hl" [attr.x]="x.x" y="43">{{ x.label }}</text>
   }
   @for (b of v().bars; track $index) {
     <rect class="bar item" [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [style.--i]="b.i" />
@@ -24,6 +24,7 @@
         <path class="ln" [class.dash]="m.dashed" [attr.d]="m.d" />
         <path class="head" [class.solid]="m.filled" [class.open]="!m.filled" [attr.d]="m.head" />
       </g>
+      @for (g of m.badge; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }
       <text class="mt" [attr.x]="m.tx" [attr.y]="m.ty" [attr.text-anchor]="m.anchor">{{ m.text }}</text>
     </g>
   }
@@ -34,7 +35,7 @@
     </g>
   }
   @for (s of v().stops; track s.i) {
-    <g class="item stop" [style.--i]="s.i"><path class="cross" [attr.d]="s.d" /></g>
+    <g [class]="'item stop ' + (s.mark ?? '')" [style.--i]="s.i"><path class="cross" [attr.d]="s.d" />@for (g of s.badge; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }</g>
   }
 </svg>
 <ol class="sr">@for (w of words(); track $index) { <li>{{ w }}</li> }</ol>

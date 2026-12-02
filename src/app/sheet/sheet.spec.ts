@@ -10,7 +10,7 @@ const sequence: Sheet = {
   items: [
     { from: 'a', to: 'b', text: 'SELECT unsent rows', kind: 'call', mark: 'hot' },
     { from: 'b', to: 'a', text: 'rows', kind: 'reply' },
-    { frame: 'alt', parts: [{ guard: 'sent', items: [{ from: 'a', to: 'c', text: 'publish', kind: 'async' }] }, { guard: 'failed', items: [{ stop: 'a' }, { from: 'c', to: 'a', text: 'ack', kind: 'async', mark: 'off' }] }] },
+    { frame: 'alt', parts: [{ guard: 'sent', items: [{ from: 'a', to: 'c', text: 'publish', kind: 'async' }] }, { guard: 'failed', items: [{ stop: 'a', mark: 'bad' }, { from: 'c', to: 'b', text: 'ack', kind: 'async', mark: 'off' }] }] },
     { note: 'Row stays unsent', at: 'a' },
   ],
 };
@@ -32,11 +32,10 @@ function show(sheet: Sheet, reduced = true) {
 beforeEach(() => TestBed.configureTestingModule({}));
 
 describe('a sequence sheet', () => {
-  it('is one image named by the caption, inside a labelled, focusable region that scrolls', () => {
+  it('is one image named by the caption, inside a labelled region', () => {
     const el: HTMLElement = show(sequence).nativeElement;
     const region = el.querySelector<HTMLElement>('[role="region"]')!;
-    expect(region.getAttribute('aria-label')).toContain('scrolls sideways');
-    expect(region.tabIndex).toBe(0);
+    expect(region.getAttribute('aria-label')).toBe('Diagram');
     const svg = region.querySelector('svg')!;
     expect(svg.getAttribute('role')).toBe('img');
     expect(svg.getAttribute('aria-label')).toBe('The relay loop');
@@ -45,7 +44,7 @@ describe('a sequence sheet', () => {
     const ol = show(sequence).nativeElement.querySelector('ol.sr') as HTMLElement;
     expect([...ol.querySelectorAll('li')].map(li => li.textContent)).toEqual([
       'Relay calls PostgreSQL: SELECT unsent rows, the point of this step', 'PostgreSQL replies to Relay: rows', 'alt, sent:', 'Relay sends to Kafka: publish',
-      'otherwise, failed:', 'Relay stops', 'Kafka sends to Relay: ack, did not happen', 'end of alt', 'Note at Relay: Row stays unsent',
+      'otherwise, failed:', 'Relay stops, broken', 'Kafka sends to PostgreSQL: ack, did not happen', 'end of alt', 'Note at Relay: Row stays unsent',
     ]);
   });
   it('draws a call with a filled head, a reply with a dashed line, and an async message with an open head on a solid line', () => {
@@ -90,7 +89,7 @@ describe('a state sheet', () => {
   it('is one image named by the caption, with its moves said in words', () => {
     const el: HTMLElement = show(chart).nativeElement;
     expect(el.querySelector('svg')!.getAttribute('aria-label')).toBe('The relay loop');
-    expect([...el.querySelectorAll('ol.sr li')].map(li => li.textContent)).toEqual(['start becomes choice', 'choice, on [new], becomes New', 'New, on persist, becomes end, broken', 'Note: merge is not a move']);
+    expect([...el.querySelectorAll('ol.sr li')].map(li => li.textContent)).toEqual(['start becomes choice', 'choice, on [new], becomes New', 'New, on persist, becomes end, broken', 'State New, the point of this step', 'Note: merge is not a move']);
   });
   it('draws a state as a rounded box, a start as a filled circle, an end as a ring around a filled circle and a choice as a diamond', () => {
     const el: HTMLElement = show(chart).nativeElement;
@@ -138,17 +137,75 @@ describe('the sheet component', () => {
     f.detectChanges();
     expect(f.nativeElement.querySelector('.paper').classList.contains('paused')).toBe(true);
   });
-  it('shows everything at once and reports reduced motion when the user asks for it', () => {
-    const still = show(sequence, true);
-    expect(still.componentInstance.reduced()).toBe(true);
-    expect(still.nativeElement.querySelector('.paper').classList.contains('still')).toBe(true);
-    expect(show(sequence, false).componentInstance.reduced()).toBe(false);
+  it('takes the keyboard and says it scrolls only when the drawing is larger than its box, across or down', () => {
+    const f = show(sequence), region: HTMLElement = f.nativeElement.querySelector('[role="region"]');
+    const set = (sizes: Record<string, number>) => {
+      for (const [name, value] of Object.entries(sizes)) Object.defineProperty(region, name, { value, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      f.detectChanges();
+      return [region.tabIndex, region.getAttribute('aria-label')];
+    };
+    expect(set({ scrollWidth: 100, clientWidth: 100, scrollHeight: 100, clientHeight: 100 })).toEqual([-1, 'Diagram']);
+    expect(set({ scrollWidth: 101 })).toEqual([0, 'Diagram, scrolls']);
+    expect(set({ scrollWidth: 100 })).toEqual([-1, 'Diagram']);
+    expect(set({ scrollHeight: 101 })).toEqual([0, 'Diagram, scrolls']);
+    expect(set({ scrollHeight: 100 })).toEqual([-1, 'Diagram']);
+  });
+  it('measures again when the sheet changes, without waiting for a resize', () => {
+    const f = show(sequence), region: HTMLElement = f.nativeElement.querySelector('[role="region"]');
+    expect(region.tabIndex).toBe(-1);
+    Object.defineProperty(region, 'scrollWidth', { value: 900, configurable: true });
+    f.componentRef.setInput('sheet', chart);
+    f.detectChanges();
+    f.detectChanges();
+    expect(region.tabIndex).toBe(0);
+  });
+  it('lets go of the resize listener when it is destroyed', () => {
+    const remove = vi.spyOn(window, 'removeEventListener'), f = show(sequence);
+    f.destroy();
+    expect(remove).toHaveBeenCalledWith('resize', expect.any(Function));
+    remove.mockRestore();
+  });
+  it('brings the first hot element to the middle of the box when the drawing is wider than it', () => {
+    const f = show(sequence), region: HTMLElement = f.nativeElement.querySelector('[role="region"]');
+    const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this === region ? rect(0, 0, 400, 300) : this.tagName === 'text' && this.closest('.hot') ? rect(700, 200, 100, 20) : rect(0, 0, 0, 0);
+    });
+    f.componentInstance.replay();
+    f.detectChanges();
+    TestBed.tick();
+    expect([region.scrollLeft, region.scrollTop]).toEqual([700 + 50 - 200, 200 + 10 - 150]);
+    vi.restoreAllMocks();
+  });
+  it('starts at the top left when nothing is hot', () => {
+    const f = show({ ...(sequence as Extract<Sheet, { type: 'sequence' }>), items: [{ from: 'a', to: 'b', text: 'x', kind: 'async' }] }), region: HTMLElement = f.nativeElement.querySelector('[role="region"]');
+    region.scrollLeft = 80;
+    region.scrollTop = 40;
+    f.componentInstance.replay();
+    f.detectChanges();
+    TestBed.tick();
+    expect([region.scrollLeft, region.scrollTop]).toEqual([0, 0]);
+  });
+  it('reports reduced motion when the user asks for it, follows the setting while open and lets go of it on destroy', () => {
+    let listener: () => void = () => {}, removed = 0, matches = false;
+    vi.stubGlobal('matchMedia', () => ({ get matches() { return matches; }, addEventListener: (_: string, l: () => void) => (listener = l), removeEventListener: () => removed++ }));
+    const f = TestBed.createComponent(SheetView);
+    f.componentRef.setInput('sheet', sequence);
+    f.detectChanges();
+    expect(f.componentInstance.reduced()).toBe(false);
+    matches = true;
+    listener();
+    expect(f.componentInstance.reduced()).toBe(true);
+    f.destroy();
+    expect(removed).toBe(1);
+    expect(show(sequence, true).componentInstance.reduced()).toBe(true);
   });
 });
 
 describe('the key of a sheet', () => {
   it('lists only the notation present, each once, in a fixed order', () => {
-    expect(keyOf(sequence).map(k => k.label)).toEqual(['Call, the sender waits', 'Async, the sender goes on', 'Reply', 'Busy, from call to reply', 'Stopped', 'One of', 'Note', 'The point of this step', 'Did not happen']);
+    expect(keyOf(sequence).map(k => k.label)).toEqual(['Call, the sender waits', 'Async, the sender goes on', 'Reply', 'Busy, from call to reply', 'Stopped', 'One of', 'Note', 'The point of this step', 'Broken', 'Did not happen']);
     expect(keyOf(chart).map(k => k.label)).toEqual(['State', 'Start', 'End', 'Choice', 'Move: trigger [guard] / effect', 'Note', 'The point of this step', 'Broken']);
   });
   it('names the operators of the frames present', () => {
@@ -159,5 +216,47 @@ describe('the key of a sheet', () => {
     const k = Object.fromEntries(keyOf(sequence).map(x => [x.id, x.glyph.map(g => g.c)]));
     expect(k['call']).toEqual(['ln', 'head solid']);
     expect(k['reply']).toEqual(['ln dash', 'head open']);
+  });
+  it('draws the mark of a state sheet as a state, and of a sequence sheet as an arrow', () => {
+    const mark = (k: ReturnType<typeof keyOf>, id: string) => k.find(x => x.id === id)!.glyph.map(g => g.c);
+    expect(mark(keyOf(chart), 'hot')).toEqual(['box']);
+    expect(mark(keyOf(chart), 'bad')).toEqual(['box', 'solid', 'tick']);
+    expect(mark(keyOf(sequence), 'hot')).toEqual(['ln', 'head solid']);
+  });
+  it('lists the mark of a stop, and gives ok and bad a tick or a cross besides the colour', () => {
+    const s: Sheet = { type: 'sequence', lifelines: [], items: [{ stop: 'a', mark: 'bad' }, { from: 'a', to: 'b', text: 'x', kind: 'async', mark: 'ok' }] };
+    expect(keyOf(s).filter(k => k.mark).map(k => [k.label, k.glyph.map(g => g.c).includes('tick')])).toEqual([['Works', true], ['Broken', true]]);
+  });
+});
+
+describe('the marks in the drawing', () => {
+  it('puts a tick or a cross at the middle of an ok or bad message, and none on a hot or an unmarked one', () => {
+    const marked = (mark?: 'ok' | 'bad' | 'hot'): Sheet => ({ type: 'sequence', lifelines: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], items: [{ from: 'a', to: 'b', text: 'x', kind: 'async', mark }] });
+    const ticks = (m?: 'ok' | 'bad' | 'hot') => show(marked(m)).nativeElement.querySelectorAll('g.msg path.tick').length;
+    expect([ticks('ok'), ticks('bad'), ticks('hot'), ticks()]).toEqual([1, 1, 0, 0]);
+  });
+  it('marks a state, a move and a stop the same way, and draws a marked stop in its colour', () => {
+    const el: HTMLElement = show({ ...(chart as Extract<Sheet, { type: 'state' }>), states: [{ id: 'a', x: 100, y: 100, label: 'A', mark: 'ok' }, { id: 'b', x: 500, y: 100, label: 'B' }], moves: [{ from: 'a', to: 'b', text: 'go', mark: 'bad' }] }).nativeElement;
+    expect(el.querySelectorAll('g.shape.ok path.tick')).toHaveLength(1);
+    expect(el.querySelectorAll('g.move.bad path.tick')).toHaveLength(1);
+    const stop: HTMLElement = show({ type: 'sequence', lifelines: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], items: [{ stop: 'a', mark: 'bad' }] }).nativeElement;
+    expect(stop.querySelector('g.stop.bad path.cross')).not.toBeNull();
+    expect(stop.querySelectorAll('g.stop path.tick')).toHaveLength(1);
+  });
+});
+
+describe('the colours of the drawing', () => {
+  const css = () => { show(sequence); return [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'); };
+  const token = (name: string) => css().match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`))![1];
+  const lum = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a: string, b: string) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  it('draws the lines of a mark at 3:1 on the paper and its text at 4.5:1', () => {
+    const paper = token('paper');
+    for (const line of ['go', 'ok', 'bad', 'off']) expect(ratio(token(line), paper), `line ${line}`).toBeGreaterThanOrEqual(3);
+    for (const text of ['go-ink', 'ok', 'bad', 'off-ink']) expect(ratio(token(text), paper), `text ${text}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('rings the focused sheet in white, which stands out from the mat of the light theme (#1f7a74) and the dark theme (#1b6b67)', () => {
+    expect(css()).toMatch(/\.paper:focus-visible\s*\{[^}]*outline:\s*3px solid #fff/);
+    for (const mat of ['#1f7a74', '#1b6b67']) expect(ratio('#ffffff', mat)).toBeGreaterThanOrEqual(3);
   });
 });

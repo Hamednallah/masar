@@ -65,6 +65,7 @@ export class LessonPage {
     if ((to > this.step() && this.gated()) || to === this.step()) return;
     const stageChanges = to >= this.lesson()!.steps.length || this.step() >= this.lesson()!.steps.length;
     this.step.set(to);
+    this.paused.set(false);
     if (stageChanges) afterNextRender(() => this.heading()?.nativeElement.focus(), { injector: this.injector });
     this.store.stand(this.id(), to);
     if (to === this.last()) this.store.finish(this.id());
@@ -81,7 +82,7 @@ export class LessonPage {
     this.stage()?.replay();
   }
   key(e: KeyboardEvent) {
-    const inField = e.target instanceof Element && e.target.closest('pre, input, textarea, select, .paper');
+    const inField = e.target instanceof Element && e.target.closest('pre, input, textarea, select, .paper[tabindex]');
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || inField || !this.lesson()) return;
     if (e.key === 'ArrowRight') this.go(this.step() + 1);
     else if (e.key === 'ArrowLeft') this.go(this.step() - 1);

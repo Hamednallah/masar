@@ -1,7 +1,13 @@
 // node tools/lint-content.mjs src/app/content/redis.ts [...]  Checks lesson and pack files without a build.
+import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { notation } from '../src/app/core/notation.ts';
+
+// The sources import without extensions, as the bundler wants.
+registerHooks({
+  resolve: (specifier, context, next) => (/^\.\.?\//.test(specifier) ? { ...next(/\.ts$/.test(specifier) ? specifier : `${specifier}.ts`, context), format: 'module-typescript' } : next(specifier, context)),
+});
+const { check } = await import('../src/app/sheet/check.ts');
 const KINDS = 'client svc db cache queue log worker lock doc node pod lb flag clock bin table index ext session page signal person'.split(' ');
 const words = t => t.trim().split(/\s+/).length;
 let bad = 0;
@@ -20,7 +26,7 @@ function lesson(l) {
   l.edges.flat().forEach(x => known(x, at));
   const state = (s, where) => {
     [...(s.on ?? []), ...(s.hot ?? []), ...(s.down ?? []), ...Object.keys(s.tags ?? {}), ...Object.keys(s.fill ?? {}), ...(s.cut ?? []).flat()].forEach(x => known(x, where));
-    if (s.sheet) for (const p of notation(s.sheet)) fail(where, p);
+    if (s.sheet) for (const p of check(s.sheet)) fail(where, p);
     for (const t of Object.values(s.tags ?? {})) if (t.length > 20) fail(where, `tag too long: ${t}`);
     for (const f of s.flows ?? []) {
       if ((f.label ?? '').length > 18) fail(where, `flow label too long: ${f.label}`);

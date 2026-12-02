@@ -3,7 +3,7 @@ import type { ChartState, SeqFrame, SeqItem, SeqMessage, SeqNote, SeqStop, Seque
 // Value imports are avoided here: lint-content.mjs loads this file in plain Node.
 export const SHEET = { w: 1120, h: 520 };
 export const LIMITS = { rows: 14, text: 30, label: 24, life: 16, gap: 40, noteLines: 3 };
-const GUARD = /^\[.+\]$/;
+const EXIT = /^\[[^\[\]]+\](\s*\/\s*\S.*)?$/, EFFECT = /^\/\s*\S/;
 
 export const isMessage = (i: SeqItem): i is SeqMessage => 'from' in i;
 export const isFrame = (i: SeqItem): i is SeqFrame => 'frame' in i;
@@ -12,6 +12,10 @@ export const isNote = (i: SeqItem): i is SeqNote => 'note' in i;
 
 /** A width guess in drawing units: the check and the layout must agree on it, so both read it here. */
 export const textW = (t: string, size: number) => t.length * size * 0.58;
+/** The widest drawing whose smallest text (20 units) still renders at `px` on the 790 px sheet of a 1366 px screen. */
+export const maxWidth = (px: number) => Math.floor((790 * 20) / px);
+/** What is still open after a frame: a call survives unless every operand answered it. */
+export const keepOpen = <T>(before: T[], ends: T[][]): T[] => before.filter(x => ends.some(e => e.includes(x)));
 
 export function wrap(text: string, max = LIMITS.text): string[] {
   const lines: string[] = [];
@@ -25,7 +29,7 @@ export function wrap(text: string, max = LIMITS.text): string[] {
 
 export function noteBox(text: string) {
   const lines = wrap(text);
-  return { lines, w: Math.ceil(Math.max(0, ...lines.map(l => textW(l, 18))) + 28), h: lines.length * 24 + 16 };
+  return { lines, w: Math.ceil(Math.max(0, ...lines.map(l => textW(l, 20))) + 28), h: lines.length * 24 + 16 };
 }
 
 export function sizeOf(s: ChartState) {
@@ -38,31 +42,47 @@ export function sizeOf(s: ChartState) {
 export const messagesOf = (items: SeqItem[]): SeqMessage[] =>
   items.flatMap(i => (isMessage(i) ? [i] : isFrame(i) ? i.parts.flatMap(p => messagesOf(p.items)) : []));
 
-/** Reply index to the call it answers: the latest unanswered call that went the other way between the same two. */
-export function answers(msgs: SeqMessage[]): Map<number, number> {
-  const open: number[] = [], pairs = new Map<number, number>();
-  msgs.forEach((m, i) => {
-    if (m.kind === 'call') open.push(i);
-    if (m.kind !== 'reply') return;
-    const at = open.map(c => msgs[c].from === m.to && msgs[c].to === m.from).lastIndexOf(true);
-    if (at >= 0) pairs.set(i, open.splice(at, 1)[0]);
-  });
-  return pairs;
+/**
+ * Reply index to the call it answers: the latest unanswered call that went the other way between the same two.
+ * An operand starts with the calls open at its frame; `busy` holds the calls drawn with a bar, answered or cut off by a stop.
+ */
+export function pairing(items: SeqItem[]): { pairs: Map<number, number>; busy: Set<number> } {
+  const msgs = messagesOf(items), pairs = new Map<number, number>(), busy = new Set<number>();
+  let k = 0;
+  const run = (list: SeqItem[], open: number[]): number[] => {
+    for (const it of list) {
+      if (isMessage(it)) {
+        const i = k++;
+        if (it.kind === 'call') open = [...open, i];
+        else if (it.kind === 'reply') {
+          const at = open.map(c => msgs[c].from === it.to && msgs[c].to === it.from).lastIndexOf(true);
+          if (at >= 0) { pairs.set(i, open[at]); busy.add(open[at]); open = open.filter((_, j) => j !== at); }
+        }
+      } else if (isStop(it)) {
+        open.filter(c => msgs[c].to === it.stop).forEach(c => busy.add(c));
+        open = open.filter(c => msgs[c].to !== it.stop);
+      } else if (isFrame(it)) open = keepOpen(open, it.parts.map(p => run(p.items, open)));
+    }
+    return open;
+  };
+  run(items, []);
+  return { pairs, busy };
 }
 
 function sequence(s: Sequence): string[] {
-  const out: string[] = [], ids = new Set(s.lifelines.map(l => l.id)), stopped = new Set<string>();
+  const out: string[] = [], ids = new Set(s.lifelines.map(l => l.id));
+  if (ids.size < s.lifelines.length) for (const id of ids) if (s.lifelines.filter(l => l.id === id).length > 1) out.push(`duplicate lifeline id ${id}`);
   if (s.lifelines.length < 2 || s.lifelines.length > 6) out.push(`${s.lifelines.length} lifelines, want 2 to 6`);
   for (const l of s.lifelines) if (l.label.length > LIMITS.life) out.push(`lifeline label over ${LIMITS.life} characters: ${l.label}`);
   const known = (id: string, where: string) => { if (!ids.has(id)) out.push(`unknown lifeline ${id} in ${where}`); };
   let rows = 0;
-  const walk = (items: SeqItem[]) => {
+  const walk = (items: SeqItem[], stopped: Set<string>) => {
     for (const it of items) {
       if (isMessage(it)) {
         rows++;
         if (it.text.length > LIMITS.text) out.push(`message text over ${LIMITS.text} characters: ${it.text}`);
         known(it.from, it.text); known(it.to, it.text);
-        if ((stopped.has(it.from) || stopped.has(it.to)) && it.mark !== 'off') out.push(`"${it.text}" touches a stopped lifeline and is not marked off`);
+        for (const id of new Set([it.from, it.to])) if (stopped.has(id)) out.push(`"${it.text}" touches lifeline ${id} after its stop`);
       } else if (isNote(it)) {
         rows++;
         known(it.at, 'a note');
@@ -71,6 +91,7 @@ function sequence(s: Sequence): string[] {
         known(it.stop, 'a stop');
         stopped.add(it.stop);
       } else {
+        const ends: Set<string>[] = [];
         rows++;
         const one = it.frame === 'loop' || it.frame === 'opt';
         if (one && it.parts.length !== 1) out.push(`${it.frame} has ${it.parts.length} parts, want 1`);
@@ -78,16 +99,19 @@ function sequence(s: Sequence): string[] {
         for (const p of it.parts) {
           if (!p.guard && it.frame !== 'par') out.push(`${it.frame} has an empty guard`);
           if (p.guard.length > LIMITS.text) out.push(`guard over ${LIMITS.text} characters: ${p.guard}`);
-          walk(p.items);
+          if (/[[\]]/.test(p.guard)) out.push(`guard has brackets, the drawing adds them: ${p.guard}`);
+          ends.push(walk(p.items, new Set(stopped)));
         }
+        for (const e of ends) e.forEach(id => stopped.add(id));
       }
     }
+    return stopped;
   };
-  walk(s.items);
+  walk(s.items, new Set());
   if (rows > LIMITS.rows) out.push(`${rows} rows, want at most ${LIMITS.rows}`);
-  const msgs = messagesOf(s.items), paired = answers(msgs);
+  const msgs = messagesOf(s.items), { pairs } = pairing(s.items);
   msgs.forEach((m, i) => {
-    if (m.kind !== 'reply' || paired.has(i)) return;
+    if (m.kind !== 'reply' || pairs.has(i)) return;
     const toAsync = msgs.slice(0, i).some(a => a.kind === 'async' && a.from === m.to && a.to === m.from);
     out.push(toAsync ? `reply "${m.text}" answers an async message` : `reply "${m.text}" answers no earlier call`);
   });
@@ -96,6 +120,7 @@ function sequence(s: Sequence): string[] {
 
 function state(c: StateChart): string[] {
   const out: string[] = [], byId = new Map(c.states.map(s => [s.id, s]));
+  for (const id of byId.keys()) if (c.states.filter(s => s.id === id).length > 1) out.push(`duplicate state id ${id}`);
   for (const m of c.moves) for (const id of [m.from, m.to]) if (!byId.has(id)) out.push(`unknown state ${id} in a move`);
   const from = (id: string) => c.moves.filter(m => m.from === id);
   const starts = c.states.filter(s => s.kind === 'start');
@@ -103,13 +128,13 @@ function state(c: StateChart): string[] {
   for (const s of starts) {
     const m = from(s.id);
     if (m.length !== 1) out.push(`start ${s.id} has ${m.length} moves, want 1`);
-    if (m[0]?.text) out.push(`the move from start ${s.id} has a text, a start has no trigger or guard`);
+    if (m[0]?.text && !EFFECT.test(m[0].text)) out.push(`the move from start ${s.id} has a trigger or a guard, it may only carry an effect: / text`);
   }
   for (const s of c.states.filter(x => x.kind === 'end')) if (from(s.id).length) out.push(`end ${s.id} has an outgoing move`);
   for (const s of c.states.filter(x => x.kind === 'choice')) {
     const m = from(s.id);
-    if (m.length < 2) out.push(`choice ${s.id} has ${m.length} moves, want 2 or more`);
-    for (const x of m) if (!GUARD.test(x.text ?? '')) out.push(`move from choice ${s.id} to ${x.to} needs a guard in square brackets`);
+    if (!m.length) out.push(`choice ${s.id} has no exit`);
+    for (const x of m) if (!EXIT.test(x.text ?? '')) out.push(`move from choice ${s.id} to ${x.to} needs a guard in square brackets`);
   }
   if (starts.length) {
     const seen = new Set(starts.map(s => s.id)), todo = [...seen];
@@ -117,7 +142,12 @@ function state(c: StateChart): string[] {
     for (const s of c.states) if (!seen.has(s.id)) out.push(`state ${s.id} cannot be reached from the start`);
   }
   for (const s of c.states) if ((s.label ?? '').length > LIMITS.label) out.push(`label over ${LIMITS.label} characters: ${s.label}`);
-  for (const m of c.moves) if ((m.text ?? '').length > LIMITS.label) out.push(`move text over ${LIMITS.label} characters: ${m.text}`);
+  for (const m of c.moves) {
+    const t = m.text ?? '';
+    if (t.length > LIMITS.label) out.push(`move text over ${LIMITS.label} characters: ${t}`);
+    const br = t.replace(/[^[\]]/g, '');
+    if (br && (br !== '[]' || !/\[[^\]]+\]/.test(t))) out.push(`move text needs exactly one pair of brackets around its guard: ${t}`);
+  }
   c.states.forEach((a, i) => {
     const A = sizeOf(a);
     for (const b of c.states.slice(i + 1)) {
@@ -130,7 +160,7 @@ function state(c: StateChart): string[] {
   if (c.note) {
     const b = noteBox(c.note.text);
     if (c.note.x < 0 || c.note.y < 0 || c.note.x + b.w > SHEET.w || c.note.y + b.h > SHEET.h) out.push('the note leaves the sheet');
-    if (b.lines.length > LIMITS.noteLines) out.push(`note over ${LIMITS.noteLines} lines of ${LIMITS.text}`);
+    if (b.lines.length > LIMITS.noteLines || c.note.text.split(/\s+/).some(w => w.length > LIMITS.text)) out.push(`note over ${LIMITS.noteLines} lines of ${LIMITS.text}`);
   }
   return out;
 }

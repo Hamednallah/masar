@@ -1,13 +1,5 @@
-import type { Flow, Lesson, Tone } from '../core/model';
-
-const burst = (path: string[], n: number, tone: Tone, gap = 0.22, label?: string): Flow[] =>
-  Array.from({ length: n }, (_, i) => ({
-    path,
-    tone,
-    at: i * gap,
-    dur: 0.9,
-    label: i === Math.floor(n / 2) ? label : undefined,
-  }));
+import type { Lesson } from '../core/model';
+import { burst } from './draw';
 
 export const REDIS_MORE_2: Lesson[] = [
   {

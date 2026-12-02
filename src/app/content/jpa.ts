@@ -6,16 +6,16 @@ const c = (...l: string[]) => l.join('\n');
 const ENTITY_STATES: StateChart = {
   type: 'state',
   states: [
-    { id: 's', x: 50, y: 150, kind: 'start' }, { id: 'c', x: 150, y: 150, kind: 'choice' },
-    { id: 'new', x: 320, y: 150, label: 'New' }, { id: 'man', x: 570, y: 150, label: 'Managed', mark: 'hot' }, { id: 'rem', x: 980, y: 150, label: 'Removed' },
-    { id: 'det', x: 570, y: 410, label: 'Detached' }, { id: 'e', x: 980, y: 410, kind: 'end' },
+    { id: 's', x: 36, y: 150, kind: 'start' }, { id: 'c', x: 112, y: 150, kind: 'choice' },
+    { id: 'new', x: 285, y: 150, label: 'New' }, { id: 'man', x: 520, y: 150, label: 'Managed', mark: 'hot' }, { id: 'rem', x: 918, y: 150, label: 'Removed' },
+    { id: 'det', x: 520, y: 410, label: 'Detached' }, { id: 'e', x: 918, y: 330, kind: 'end' },
   ],
   moves: [
-    { from: 's', to: 'c' }, { from: 'c', to: 'new', text: '[new]' }, { from: 'c', to: 'man', text: '[find or query]', via: [[150, 50], [570, 50]] },
-    { from: 'new', to: 'man', text: 'persist' }, { from: 'man', to: 'rem', text: 'remove / queue DELETE' }, { from: 'rem', to: 'man', text: 'persist', via: [[830, 260]] },
+    { from: 's', to: 'c' }, { from: 'c', to: 'new', text: '[new]' }, { from: 'c', to: 'man', text: '[find or query]', via: [[112, 50], [520, 50]] },
+    { from: 'new', to: 'man', text: 'persist' }, { from: 'man', to: 'rem', text: 'remove / queue DELETE' }, { from: 'rem', to: 'man', text: 'persist' },
     { from: 'man', to: 'det', text: 'detach, clear or commit' }, { from: 'rem', to: 'e', text: 'commit / row deleted' },
   ],
-  note: { x: 60, y: 380, text: 'merge() is no move: it returns a managed copy. Your object stays detached.' },
+  note: { x: 30, y: 380, text: 'merge() is no move: it returns a managed copy. Your object stays detached.' },
 };
 const MERGE: Sequence = {
   type: 'sequence',
@@ -23,6 +23,7 @@ const MERGE: Sequence = {
   items: [
     { kind: 'call', from: 'you', to: 'em', text: 'merge(d)' },
     { kind: 'call', from: 'em', to: 'cp', text: 'load row, copy state of d', mark: 'hot' },
+    { kind: 'reply', from: 'cp', to: 'em', text: 'm, loaded and updated', mark: 'hot' },
     { kind: 'reply', from: 'em', to: 'you', text: 'returns m, the managed copy', mark: 'hot' },
     { note: 'd itself stays detached', at: 'you' },
   ],
