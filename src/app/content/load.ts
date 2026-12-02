@@ -6,6 +6,7 @@ const LOADERS: Record<string, () => Promise<Loaded>> = {
   angular: () => import('./load/angular'),
   jpa: () => import('./load/jpa'),
   db: () => import('./load/db'),
+  security: () => import('./load/security'),
   redis: () => import('./load/redis'),
   msg: () => import('./load/msg'),
   micro: () => import('./load/micro'),

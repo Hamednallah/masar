@@ -1,6 +1,7 @@
 import * as angular from './load/angular';
 import * as jpa from './load/jpa';
 import * as db from './load/db';
+import * as security from './load/security';
 import * as redis from './load/redis';
 import * as msg from './load/msg';
 import * as micro from './load/micro';
@@ -14,7 +15,7 @@ import * as js from './load/js';
 import * as ts from './load/ts';
 import * as nodejs from './load/nodejs';
 
-const MODULES = [angular, jpa, db, redis, msg, micro, design, node, k8s, cloud, java, spring, js, ts, nodejs];
+const MODULES = [angular, jpa, db, security, redis, msg, micro, design, node, k8s, cloud, java, spring, js, ts, nodejs];
 const ALL = [...new Map(MODULES.flatMap(m => m.lessons).map(l => [l.id, l])).values()];
 /** A full lesson replaces the short one it grew from. */
 export const LESSONS = ALL.filter(l => !ALL.some(x => x.id === `${l.id}-deep`));

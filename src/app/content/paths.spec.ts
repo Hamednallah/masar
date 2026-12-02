@@ -10,6 +10,16 @@ describe('paths', () => {
   it('marks the five in-depth paths optional, and no other', () => {
     expect(PATHS.filter((p) => p.optional).map((p) => p.id)).toEqual(['java', 'spring', 'js', 'ts', 'nodejs']);
   });
+  it('has security as a core path right after Databases', () => {
+    const i = PATHS.findIndex((p) => p.id === 'db');
+    expect(PATHS[i + 1]).toMatchObject({ id: 'security', name: 'Web security: OWASP and ASVS', goal: 'Ship code that passes a security review' });
+    expect(PATHS[i + 1].optional).toBeUndefined();
+  });
+  it('lays out security as Start, Build and Strong with 14 stops', () => {
+    const p = PATHS.find((x) => x.id === 'security')!;
+    expect(p.levels.map((l) => [l.name, l.stops.length])).toEqual([['Start', 4], ['Build', 6], ['Strong', 4]]);
+    expect(p.levels.flatMap((l) => l.stops.map((s) => s.slug))).toEqual(['sec-top10', 'sec-asvs', 'sec-access', 'sec-injection', 'sec-auth', 'sec-jwt', 'sec-secrets', 'sec-validation', 'sec-headers', 'sec-ssrf', 'sec-logging', 'sec-supply-chain', 'sec-abuse', 'sec-testing']);
+  });
   it('puts every optional path after every core path', () => {
     const first = PATHS.findIndex((p) => p.optional);
     expect(PATHS.slice(first).every((p) => p.optional)).toBe(true);

@@ -64,7 +64,7 @@ describe('paths', () => {
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
     expect(list(f)).toEqual([
-      ['Angular', 'JPA and Hibernate', 'Databases', 'Redis', 'Messaging', 'Microservices', 'System design', 'Node, Express, NestJS', 'Kubernetes', 'Cloud architecture'],
+      ['Angular', 'JPA and Hibernate', 'Databases', 'Web security: OWASP and ASVS', 'Redis', 'Messaging', 'Microservices', 'System design', 'Node, Express, NestJS', 'Kubernetes', 'Cloud architecture'],
       ['Java', 'Spring Boot', 'JavaScript', 'TypeScript', 'Node.js in depth'],
     ]);
     const heading = el.querySelector('.paths h3')!;
@@ -79,7 +79,7 @@ describe('paths', () => {
     try {
       const f = TestBed.createComponent(Today);
       f.detectChanges();
-      expect(text(f.nativeElement, '.paths header p')).toBe('69 of 139 lessons are ready. Empty pegs are planned.');
+      expect(text(f.nativeElement, '.paths header p')).toBe('69 of 153 lessons are ready. Empty pegs are planned.');
     } finally {
       CATALOG.pop(); BY_ID.delete(row.id); ORDER.pop();
     }

@@ -29,6 +29,11 @@ export const PATHS: Path[] = [
     level('Build', s('Indexes and EXPLAIN', 'indexes'), 'Composite, covering and partial indexes', 'Joins and how they run', 'Pagination at size', s('Isolation and write skew', 'isolation'), 'Deadlocks and lock waits', s('SQL or NoSQL', 'sql-nosql'), 'Modelling documents'),
     level('Strong', 'MVCC and vacuum', 'WAL and durability', 'Connection pools', 'Partitioning', 'Replication and lag', 'Sharding'),
   ] },
+  { id: 'security', name: 'Web security: OWASP and ASVS', goal: 'Ship code that passes a security review', levels: [
+    level('Start', s('The OWASP Top 10 today', 'sec-top10'), s('ASVS levels and how to use them', 'sec-asvs'), s('Broken access control and IDOR', 'sec-access'), s('Injection and parameterized queries', 'sec-injection')),
+    level('Build', s('Authentication and sessions', 'sec-auth'), s('JWT done right', 'sec-jwt'), s('Passwords, secrets and keys', 'sec-secrets'), s('Validation and output encoding', 'sec-validation'), s('CSRF, CORS and security headers', 'sec-headers'), s('SSRF and outbound calls', 'sec-ssrf')),
+    level('Strong', s('Logging without leaking', 'sec-logging'), s('Dependencies and the supply chain', 'sec-supply-chain'), s('Rate limits and abuse', 'sec-abuse'), s('Testing security: SAST, DAST, ZAP', 'sec-testing')),
+  ] },
   { id: 'redis', name: 'Redis', goal: 'Fast without being wrong', levels: [
     level('Start', 'Data types and what they cost', s('Cache-aside', 'redis')),
     level('Build', 'Write-through and write-behind', 'Rate limiting', 'Locks and fencing', 'Pub/sub and streams'),
