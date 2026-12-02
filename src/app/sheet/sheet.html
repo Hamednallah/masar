@@ -1,0 +1,8 @@
+<div class="mat">
+  <div #paper class="paper sx" role="region" tabindex="0" aria-label="Diagram, scrolls sideways" [class.paused]="paused()" [class.still]="reduced()">
+    @for (k of [run()]; track k) {
+      @let s = sheet();
+      @if (s.type === 'sequence') { <app-sequence [sheet]="s" [caption]="caption()" /> } @else { <app-state [sheet]="s" [caption]="caption()" /> }
+    }
+  </div>
+</div>

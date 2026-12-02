@@ -1,0 +1,49 @@
+app-sheet { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+app-sheet .mat { flex: 1; min-height: 0; padding: 14px 14px 22px; border-radius: 18px; background-color: var(--mat); background-image: linear-gradient(var(--mat-line) 1px, #0000 1px), linear-gradient(90deg, var(--mat-line) 1px, #0000 1px); background-size: 32px 32px; }
+.sx {
+  --paper: #fbfcf9; --graph: #2c3a3d; --ink: #14262a; --muted: #4d6266; --soft: #e6eeeb; --life: #9fb0b0;
+  --go: #ff7433; --go-ink: #b8440c; --ok: #0b7550; --bad: #d62c3e; --bad-fill: #fdecee; --off: #bcc7c8; --off-ink: #6e8085;
+  --mk: var(--graph); --mt: var(--ink);
+}
+.sx .hot { --mk: var(--go); --mt: var(--go-ink); }
+.sx .ok { --mk: var(--ok); --mt: var(--ok); }
+.sx .bad { --mk: var(--bad); --mt: var(--bad); }
+.sx .off { --mk: var(--off); --mt: var(--off-ink); }
+app-sheet .paper { height: 100%; overflow: auto; border-radius: 6px; background: var(--paper); box-shadow: 0 8px 0 var(--mat-r); }
+app-sheet .paper svg { display: block; width: 100%; height: 100%; }
+.sx text { font-family: var(--sign-font); font-size: 21px; fill: var(--mt); }
+.sx .mt { font-size: 20px; paint-order: stroke; stroke: var(--paper); stroke-width: 6px; stroke-linejoin: round; }
+.sx .hl { font-size: 19px; }
+.sx .small { font-size: 18px; fill: var(--muted); }
+.sx .b { font-weight: 750; fill: var(--ink); }
+.sx .mid { text-anchor: middle; }
+.sx .ln, .sx .open, .sx .cut, .sx .life, .sx .cross { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sx .ln, .sx .open { stroke: var(--mk); stroke-width: 2; }
+.sx .hot .ln, .sx .hot .open { stroke-width: 3; }
+.sx .dash, .sx .cut { stroke-dasharray: 7 6; }
+.sx .solid { fill: var(--mk); stroke: none; }
+.sx .life { stroke: var(--life); stroke-width: 2; stroke-dasharray: 7 6; }
+.sx .head-box { fill: var(--soft); stroke: var(--graph); stroke-width: 2; }
+.sx .bar { fill: var(--soft); stroke: var(--graph); stroke-width: 1.6; }
+.sx .frame-box { fill: none; stroke: var(--muted); stroke-width: 2; }
+.sx .tab { fill: var(--soft); stroke: var(--muted); stroke-width: 2; }
+.sx .cut { stroke: var(--muted); stroke-width: 1.6; }
+.sx .cross { stroke: var(--mk); stroke-width: 4; }
+.sx path.note { fill: #fff3cf; stroke: #c99a1c; stroke-width: 1.6; }
+.sx .box { fill: #fff; stroke: var(--mk); stroke-width: 2; }
+.sx .hot .box { stroke-width: 3.5; }
+.sx .bad .box { fill: var(--bad-fill); stroke-width: 3; }
+.sx .off .box { fill: var(--paper); }
+.sx .item { animation: sx-fade var(--per, 0.3s) ease-out backwards; animation-delay: calc(var(--i) * var(--per, 0.3s)); }
+.sx .grow { animation: sx-grow var(--per, 0.3s) ease-out backwards; animation-delay: calc(var(--i) * var(--per, 0.3s)); }
+.sx .pop { animation: sx-pop var(--per, 0.3s) ease-out backwards; animation-delay: calc(var(--i) * var(--per, 0.3s)); }
+.sx.paused .item, .sx.paused .grow, .sx.paused .pop { animation-play-state: paused; }
+.sx.still .item, .sx.still .grow, .sx.still .pop { animation: none; }
+@keyframes sx-fade { from { opacity: 0; } }
+@keyframes sx-grow { from { transform: scaleX(0.15); } }
+@keyframes sx-pop { from { transform: scale(0.9); } }
+@media (max-width: 900px) {
+  app-sheet { aspect-ratio: 1.15; }
+  app-sheet .mat { padding: 8px 8px 14px; }
+  app-sheet .paper svg { height: auto; min-width: 760px; }
+}

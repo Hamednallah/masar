@@ -3,14 +3,18 @@
     <section class="stage">
       <div class="head">
         <h1>@if (path(); as p) { <a [routerLink]="['/path', p.id]">{{ p.name }}</a> } {{ l.title }}</h1>
-        @if (!scene()?.reduced()) {
+        @if (!stage()?.reduced()) {
           <div class="tools">
             <button type="button" (click)="paused.set(!paused())">{{ paused() ? 'Play' : 'Pause' }}</button>
             <button type="button" (click)="replay()">Replay</button>
           </div>
         }
       </div>
-      <app-scene [lesson]="l" [state]="state()" [caption]="now().title + '. ' + now().say" [paused]="paused()" />
+      @if (state().sheet; as sh) {
+        <app-sheet [sheet]="sh" [caption]="now().title + '. ' + now().say" [paused]="paused()" />
+      } @else {
+        <app-scene [lesson]="l" [state]="state()" [caption]="now().title + '. ' + now().say" [paused]="paused()" />
+      }
       @if (state().meters; as ms) {
         <ul class="meters">
           @for (m of ms; track m.label) {
@@ -27,7 +31,13 @@
       }
       <details class="legend">
         <summary>Key</summary>
-        <ul>@for (k of kinds(); track k) { <li><svg viewBox="-56 -80 112 112" aria-hidden="true">@for (s of parts[k]; track $index) { <path [attr.class]="s.c" [attr.d]="s.d" /> }</svg><span>{{ names[k] }}</span></li> }</ul>
+        <ul>
+          @if (state().sheet) {
+            @for (k of notation(); track k.id) { <li><svg class="sx glyph" viewBox="0 0 72 36" aria-hidden="true"><g [class]="k.mark ?? ''">@for (g of k.glyph; track $index) { <path [attr.class]="g.c" [attr.d]="g.d" /> }</g></svg><span>{{ k.label }}</span></li> }
+          } @else {
+            @for (k of kinds(); track k) { <li><svg viewBox="-56 -80 112 112" aria-hidden="true">@for (s of parts[k]; track $index) { <path [attr.class]="s.c" [attr.d]="s.d" /> }</svg><span>{{ names[k] }}</span></li> }
+          }
+        </ul>
       </details>
     </section>
     <section class="text">

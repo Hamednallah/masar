@@ -1,2 +1,4 @@
 # Content is written compact, many objects to a line.
 src/app/content
+# The app code keeps its own compact style; the editor hook must not reformat it.
+src/app

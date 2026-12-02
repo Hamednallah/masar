@@ -1,0 +1,26 @@
+<svg class="sx" [attr.viewBox]="v().viewBox" role="img" [attr.aria-label]="caption()" [style.--per]="v().per + 's'">
+  @for (s of v().shapes; track s.id) {
+    <g [class]="'shape ' + (s.mark ?? '')" [attr.data-kind]="s.kind">
+      @if (s.box) { <path class="box" [attr.d]="s.box" /> }
+      @if (s.outer) { <path class="ln" [attr.d]="s.outer" /> }
+      @if (s.dot) { <path class="solid" [attr.d]="s.dot" /> }
+      @if (s.label) { <text class="b mid" [attr.x]="s.x" [attr.y]="s.y + 7">{{ s.label }}</text> }
+    </g>
+  }
+  @for (m of v().moves; track m.i) {
+    <g [class]="'item move ' + (m.mark ?? '')" [style.--i]="m.i">
+      <g class="pop" [style.transform-origin]="m.origin">
+        <path class="ln" [attr.d]="m.d" />
+        <path class="head open" [attr.d]="m.head" />
+      </g>
+      @if (m.label; as t) { <text class="mt mid" [attr.x]="t.cx" [attr.y]="t.cy + 6">{{ t.text }}</text> }
+    </g>
+  }
+  @if (v().note; as n) {
+    <g class="note">
+      <path class="note" [attr.d]="n.d" /><path class="note" [attr.d]="n.fold" />
+      @for (t of n.lines; track $index) { <text class="small" [attr.x]="n.x + 12" [attr.y]="n.y + 28 + $index * 24">{{ t }}</text> }
+    </g>
+  }
+</svg>
+<ol class="sr">@for (w of words(); track $index) { <li>{{ w }}</li> }</ol>

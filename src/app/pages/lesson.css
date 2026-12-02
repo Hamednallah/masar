@@ -1,6 +1,6 @@
 .page { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1.7fr) minmax(360px, 1fr); height: calc(100dvh - 64px); }
 .stage { display: flex; flex-direction: column; min-height: 0; padding: 18px 10px 18px 30px; }
-.stage app-scene { flex: 1; min-height: 0; }
+.stage app-scene, .stage app-sheet { flex: 1; min-height: 0; }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 h1 { font-size: 1.35rem; font-weight: 750; }
 h1 a { display: block; font-size: 1rem; font-weight: 550; font-stretch: 100%; letter-spacing: 0; color: var(--muted); text-decoration: none; margin-bottom: 3px; } h1 a:hover { color: var(--go); }
@@ -28,6 +28,7 @@ details { margin: 0 0 14px; } summary { cursor: pointer; font-family: var(--sign
 .legend { margin: 8px 0 0; min-width: 0; }
 .legend ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 24px; max-width: 100%; max-height: 26dvh; overflow: auto; }
 .legend li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.legend svg.glyph { width: 76px; height: 38px; padding: 0; background: #fbfcf9; }
 .legend svg { flex: none; width: 52px; height: 52px; padding: 3px; border-radius: 10px; background: var(--mat); }
 .legend span { overflow-wrap: anywhere; }
 .say details p { font-size: 1.05rem; margin-top: 6px; color: var(--muted); }
@@ -47,7 +48,7 @@ h2:focus { outline: none; box-shadow: none; }
 .rail .past button, .rail .past span { background: var(--mat); } .rail .here button, .rail .here span { background: var(--go); }
 @media (max-width: 900px) {
   .page { display: flex; flex-direction: column; height: auto; min-height: calc(100dvh - 132px); }
-  .stage { padding: 12px 14px 8px; } .stage app-scene { flex: none; height: auto; }
+  .stage { padding: 12px 14px 8px; } .stage app-scene, .stage app-sheet { flex: none; height: auto; }
   .tools { display: none; }
   .rail { order: 2; padding: 6px 14px; } .rail button, .rail span { height: 12px; }
   .text { order: 3; padding: 12px 20px 8px; overflow: visible; flex: 1; } .say p { font-size: 1.12rem; }

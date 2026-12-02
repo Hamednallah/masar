@@ -1,0 +1,40 @@
+<svg class="sx" [attr.viewBox]="v().viewBox" role="img" [attr.aria-label]="caption()" [style.--per]="v().per + 's'">
+  @for (f of v().frames; track $index) {
+    <g class="frame">
+      <rect class="frame-box" [attr.x]="f.x" [attr.y]="f.y" [attr.width]="f.w" [attr.height]="f.h" />
+      <path class="tab" [attr.d]="f.tab" /><text class="small b" [attr.x]="f.x + 10" [attr.y]="f.y + 20">{{ f.op }}</text>
+      @if (f.guard) { <text class="small" [attr.x]="f.x + f.pw + 10" [attr.y]="f.y + 20">[{{ f.guard }}]</text> }
+      @for (c of f.cuts; track $index) {
+        <path class="cut" [attr.d]="c.d" />
+        @if (c.guard) { <text class="small" [attr.x]="f.x + 12" [attr.y]="c.y + 22">[{{ c.guard }}]</text> }
+      }
+    </g>
+  }
+  @for (x of v().lifelines; track x.id) {
+    <path class="life" [attr.d]="x.d" />
+    <rect class="head-box" [attr.x]="x.hx" y="14" [attr.width]="v().headW" height="46" />
+    <text class="b mid hl" [attr.x]="x.x" y="43">{{ x.label }}</text>
+  }
+  @for (b of v().bars; track $index) {
+    <rect class="bar item" [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [style.--i]="b.i" />
+  }
+  @for (m of v().msgs; track m.i) {
+    <g [class]="'item msg ' + (m.mark ?? '')" [style.--i]="m.i">
+      <g class="grow" [style.transform-origin]="m.origin">
+        <path class="ln" [class.dash]="m.dashed" [attr.d]="m.d" />
+        <path class="head" [class.solid]="m.filled" [class.open]="!m.filled" [attr.d]="m.head" />
+      </g>
+      <text class="mt" [attr.x]="m.tx" [attr.y]="m.ty" [attr.text-anchor]="m.anchor">{{ m.text }}</text>
+    </g>
+  }
+  @for (n of v().notes; track n.i) {
+    <g class="item note" [style.--i]="n.i">
+      <path class="note" [attr.d]="n.d" /><path class="note" [attr.d]="n.fold" />
+      @for (t of n.lines; track $index) { <text class="small" [attr.x]="n.x + 12" [attr.y]="n.y + 28 + $index * 24">{{ t }}</text> }
+    </g>
+  }
+  @for (s of v().stops; track s.i) {
+    <g class="item stop" [style.--i]="s.i"><path class="cross" [attr.d]="s.d" /></g>
+  }
+</svg>
+<ol class="sr">@for (w of words(); track $index) { <li>{{ w }}</li> }</ol>

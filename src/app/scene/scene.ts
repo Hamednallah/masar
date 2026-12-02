@@ -1,5 +1,6 @@
-import { Component, DestroyRef, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, signal, untracked } from '@angular/core';
 import { Lesson, SceneState, Tone } from '../core/model';
+import { reducedMotion } from '../core/motion';
 import { Pt, d, ease, pointAt, route } from '../core/geometry';
 import { P, box } from './iso';
 import { PARCEL, PARTS } from './parts';
@@ -20,8 +21,7 @@ export class Scene {
   readonly cells = [0, 1, 2, 3, 4, 5, 6, 7];
 
   private readonly t = linkedSignal<unknown, number>({ source: () => this.state(), computation: () => 0 });
-  private readonly media = matchMedia('(prefers-reduced-motion: reduce)');
-  readonly reduced = signal(this.media.matches);
+  readonly reduced = reducedMotion();
 
   private readonly at = computed(() => new Map(this.lesson().nodes.map(n => [n.id, ground(n)])));
   private readonly shown = computed(() => {
@@ -126,10 +126,6 @@ export class Scene {
   });
 
   constructor() {
-    const onMedia = () => this.reduced.set(this.media.matches);
-    this.media.addEventListener('change', onMedia);
-    inject(DestroyRef).onDestroy(() => this.media.removeEventListener('change', onMedia));
-
     const playing = computed(() => !this.paused() && !this.reduced() && this.flows().length > 0);
     effect(onCleanup => {
       if (!playing()) return;
