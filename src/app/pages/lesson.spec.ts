@@ -132,12 +132,22 @@ describe('a step with a sheet', () => {
     f.detectChanges();
     expect(labels()).toEqual([...new Set(l.nodes.map(n => n.kind))].map(k => NAMES[k]));
   });
-  it('leaves the arrow keys to the scrolling sheet: a key from the focused region does not change the step', async () => {
-    const f = await open('outbox-deep'), c = f.componentInstance;
+  it('leaves the arrow keys to a sheet that scrolls, and keeps them for the lesson when it does not', async () => {
+    const f = await open('outbox-deep'), c = f.componentInstance, el: HTMLElement = f.nativeElement;
     c.go(withSheet);
     f.detectChanges();
+    const region = el.querySelector<HTMLElement>('[role="region"]')!, press = (key: string) => region.querySelector('svg')!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    expect(region.tabIndex).toBe(-1);
+    press('ArrowRight');
+    expect(c.step()).toBe(withSheet + 1);
+    press('ArrowLeft');
+    expect(c.step()).toBe(withSheet);
+    Object.defineProperty(region, 'scrollWidth', { value: 900, configurable: true });
+    window.dispatchEvent(new Event('resize'));
+    f.detectChanges();
+    expect(region.tabIndex).toBe(0);
     for (const key of ['ArrowRight', 'ArrowLeft']) {
-      f.nativeElement.querySelector('[role="region"]').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      region.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       expect(c.step()).toBe(withSheet);
     }
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
@@ -156,5 +166,63 @@ describe('a step with a sheet', () => {
     moving.componentInstance.go(withSheet);
     moving.detectChanges();
     expect(tools(moving)).toBe(2);
+  });
+  describe('with motion', () => {
+    const click = (f: { nativeElement: HTMLElement; detectChanges(): void }, sel: string, n = 0) => { f.nativeElement.querySelectorAll<HTMLElement>(sel)[n].click(); f.detectChanges(); };
+    const tool = (f: { nativeElement: HTMLElement }, text: string) => [...f.nativeElement.querySelectorAll<HTMLElement>('.tools button')].findIndex(b => b.textContent === text);
+    const paper = (f: { nativeElement: HTMLElement }) => f.nativeElement.querySelector('.paper');
+    async function moving() {
+      vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+      const f = await open('outbox-deep');
+      f.componentInstance.go(withSheet);
+      f.detectChanges();
+      return f;
+    }
+    it('pauses and plays the drawing from the buttons of the page', async () => {
+      const f = await moving();
+      expect(paper(f)!.classList.contains('paused')).toBe(false);
+      click(f, '.tools button', tool(f, 'Pause'));
+      expect(paper(f)!.classList.contains('paused')).toBe(true);
+      expect(tool(f, 'Play')).toBe(0);
+      click(f, '.tools button', 0);
+      expect(paper(f)!.classList.contains('paused')).toBe(false);
+    });
+    it('replays the drawing from the first message with the Replay button', async () => {
+      const f = await moving(), before = paper(f)!.querySelector('svg');
+      click(f, '.tools button', tool(f, 'Pause'));
+      click(f, '.tools button', tool(f, 'Replay'));
+      expect(paper(f)!.querySelector('svg')).not.toBe(before);
+      expect(paper(f)!.classList.contains('paused')).toBe(false);
+      expect(tool(f, 'Pause')).toBe(0);
+    });
+    it('draws the next step, not frozen, after a click on Pause and then on Next', async () => {
+      const f = await moving(), first = paper(f)!.querySelector('svg');
+      click(f, '.tools button', tool(f, 'Pause'));
+      click(f, '.move .go');
+      expect(f.componentInstance.step()).toBe(withSheet + 1);
+      expect(paper(f)!.querySelector('svg')).not.toBe(first);
+      expect(paper(f)!.querySelector('g.msg')).not.toBeNull();
+      expect(paper(f)!.classList.contains('paused')).toBe(false);
+      expect(tool(f, 'Pause')).toBe(0);
+    });
+    it('draws the lever sheet, not frozen, when a lever is pulled on a paused step', async () => {
+      const f = await moving();
+      f.componentInstance.go(crash);
+      f.detectChanges();
+      f.componentInstance.paused.set(true);
+      f.detectChanges();
+      click(f, '.lever');
+      expect(paper(f)).not.toBeNull();
+      expect(paper(f)!.classList.contains('paused')).toBe(false);
+      expect(tool(f, 'Pause')).toBe(0);
+    });
+    it('un-pauses when a step is entered from the rail, and not when a step is refused', async () => {
+      const f = await moving();
+      click(f, '.tools button', tool(f, 'Pause'));
+      f.componentInstance.go(withSheet);
+      expect(f.componentInstance.paused()).toBe(true);
+      click(f, '.rail button', 3);
+      expect(f.componentInstance.paused()).toBe(false);
+    });
   });
 });

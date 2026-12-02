@@ -1,6 +1,6 @@
 import type { Mark, SeqFrame, SeqItem, Sheet } from '../core/model';
-import { answers, isFrame, isMessage, isNote, isStop, messagesOf } from '../core/notation';
-import { cross, diamond, filledHead, fold, line, openHead, page, pentagon, rect, ring, rounded } from './shapes';
+import { isFrame, isMessage, isNote, isStop, pairing } from '../core/notation';
+import { badge, cross, diamond, filledHead, fold, line, openHead, page, pentagon, rect, ring, rounded } from './shapes';
 
 export interface KeyItem { id: string; label: string; mark?: Mark; glyph: { c: string; d: string }[] }
 
@@ -9,24 +9,25 @@ const arrow = (head: 'solid' | 'open', dashed = false) => [
   { c: `head ${head}`, d: head === 'solid' ? filledHead(62, 18, 1) : openHead(62, 18, 1) },
 ];
 const OPS: Record<SeqFrame['frame'], string> = { loop: 'Repeats', alt: 'One of', opt: 'Only if', par: 'At the same time' };
-const MARKS: [Mark, string][] = [['hot', 'The point of this step'], ['ok', 'Worked'], ['bad', 'Broken'], ['off', 'Did not happen']];
+const MARKS: [Mark, string][] = [['hot', 'The point of this step'], ['ok', 'Works'], ['bad', 'Broken'], ['off', 'Did not happen']];
 
 /** Every mark of this sheet, drawn by the same path functions as the sheet, in a fixed order. */
 export function keyOf(s: Sheet): KeyItem[] {
   const has = new Set<string>(), marks = new Set<Mark>(), ops = new Set<SeqFrame['frame']>();
   if (s.type === 'sequence') {
     const walk = (items: SeqItem[]) => items.forEach(i => {
-      if (isMessage(i)) { has.add(i.kind); if (i.mark) marks.add(i.mark); } else if (isStop(i)) has.add('stop'); else if (isNote(i)) has.add('note');
+      if (isMessage(i)) { has.add(i.kind); if (i.mark) marks.add(i.mark); } else if (isStop(i)) { has.add('stop'); if (i.mark) marks.add(i.mark); } else if (isNote(i)) has.add('note');
       else if (isFrame(i)) { ops.add(i.frame); i.parts.forEach(p => walk(p.items)); }
     });
     walk(s.items);
-    if (answers(messagesOf(s.items)).size) has.add('bar');
+    if (pairing(s.items).busy.size) has.add('bar');
   } else {
     has.add('move');
     for (const x of s.states) { has.add(x.kind ?? 'state'); if (x.mark) marks.add(x.mark); }
     for (const m of s.moves) if (m.mark) marks.add(m.mark);
     if (s.note) has.add('note');
   }
+  const state = s.type === 'state', sample = state ? [{ c: 'box', d: rounded(8, 6, 56, 24, 10) }] : [{ c: 'ln', d: line([4, 18], [60, 18]) }, { c: 'head solid', d: filledHead(62, 18, 1) }];
   const all: (KeyItem | false)[] = [
     has.has('call') && { id: 'call', label: 'Call, the sender waits', glyph: arrow('solid') },
     has.has('async') && { id: 'async', label: 'Async, the sender goes on', glyph: arrow('open') },
@@ -43,6 +44,6 @@ export function keyOf(s: Sheet): KeyItem[] {
   ];
   return [
     ...all.filter((k): k is KeyItem => !!k),
-    ...MARKS.filter(([m]) => marks.has(m)).map(([m, label]) => ({ id: m, label, mark: m, glyph: [{ c: 'ln', d: line([4, 18], [60, 18]) }, { c: 'head solid', d: filledHead(62, 18, 1) }] })),
+    ...MARKS.filter(([m]) => marks.has(m)).map(([m, label]) => ({ id: m, label, mark: m, glyph: [...sample, ...badge(m, state ? 60 : 32, state ? 8 : 18)] })),
   ];
 }

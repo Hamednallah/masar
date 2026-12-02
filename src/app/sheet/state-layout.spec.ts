@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../content/all';
 import type { ChartMove, ChartState, StateChart } from '../core/model';
-import { layoutState } from './state-layout';
+import { CROP, layoutState } from './state-layout';
 import { stateWords } from './words';
 
 const st = (id: string, x: number, y: number, extra: Partial<ChartState> = {}): ChartState => ({ id, x, y, label: id, ...extra });
@@ -68,15 +68,82 @@ describe('state layout', () => {
     expect(l.moves.map(m => m.i)).toEqual([0, 1]);
     expect(l.note).toMatchObject({ x: 20, y: 400, lines: ['a note about both'] });
   });
-  it('is the 1120 x 520 sheet', () => {
-    expect(layoutState(chart([], []))).toMatchObject({ w: 1120, h: 520 });
+  it('crops the view to the shapes, lines, labels and note, plus a margin', () => {
+    const bare = layoutState(chart([st('A', 200, 100), st('B', 500, 100)], [mv('A', 'B')]));
+    expect(bare.view).toEqual({ x: 140 - CROP, y: 69 - CROP, w: 420 + 2 * CROP, h: 62 + 2 * CROP });
+    const noted = layoutState(chart([st('A', 200, 100), st('B', 500, 100)], [mv('A', 'B', 'go')], { x: 100, y: 300, text: 'a note below' }));
+    const n = noted.note!, v = noted.view, l = noted.moves[0].label!;
+    expect(v.y + v.h).toBe(n.y + n.h + CROP);
+    expect(v.y).toBeLessThanOrEqual(l.cy - l.h / 2 - CROP);
+    expect(v.x).toBe(Math.min(100, 140) - CROP);
+  });
+  it('draws a move from a state to itself as a loop on its right, with the label outside and no NaN', () => {
+    const l = layoutState(chart([st('A', 200, 100)], [mv('A', 'A', 'retry')]));
+    const [m] = l.moves, [a] = l.shapes;
+    expect(m.pts).toHaveLength(4);
+    for (const p of m.pts) expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
+    expect(m.pts[0].x).toBeGreaterThan(a.x + a.w / 2 - 20);
+    expect(Math.max(...m.pts.map(p => p.x))).toBeGreaterThan(a.x + a.w / 2 + 20);
+    expect(Number.isFinite(m.ux) && Number.isFinite(m.uy)).toBe(true);
+    expect(Math.hypot(m.ux, m.uy)).toBeCloseTo(1, 5);
+    expect(m.label!.cx - m.label!.w / 2).toBeGreaterThan(a.x + a.w / 2);
+    expect(Number.isFinite(m.mid.x) && Number.isFinite(m.mid.y)).toBe(true);
+  });
+  it('draws the loop on top of the state when another state is close on the right', () => {
+    const l = layoutState(chart([st('A', 200, 200), st('B', 360, 200)], [mv('A', 'A', 'retry'), mv('A', 'B')]));
+    expect(Math.min(...l.moves[0].pts.map(p => p.y))).toBeLessThan(200 - 31 - 20);
+    expect(l.problems).toEqual([]);
+  });
+  it('draws the loop on top of the state when another move leaves it on the right, so no label lands on that line', () => {
+    const l = layoutState(chart([st('A', 200, 200), st('B', 700, 200)], [mv('A', 'A', 'retry'), mv('A', 'B', 'give up')]));
+    expect(Math.min(...l.moves[0].pts.map(p => p.y))).toBeLessThan(200 - 31 - 20);
+    expect(l.moves[0].label!.cy).toBeLessThan(200 - 31);
+    expect(l.problems).toEqual([]);
+  });
+  it('draws two opposite moves between the same two states as parallel lines 28 apart, each with its label on the outer side', () => {
+    const l = layoutState(chart([st('A', 200, 100), st('B', 600, 100)], [mv('A', 'B', 'go'), mv('B', 'A', 'back')]));
+    const [f, b] = l.moves;
+    expect(f.pts.map(p => p.y)).toEqual([86, 86]);
+    expect(b.pts.map(p => p.y)).toEqual([114, 114]);
+    expect(f.pts[0].x).toBeGreaterThan(200);
+    expect(f.label!.cy + f.label!.h / 2).toBeLessThan(86);
+    expect(b.label!.cy - b.label!.h / 2).toBeGreaterThan(114);
+  });
+  it('keeps a lone move on the line between the centres, and does not pair a move that has a via', () => {
+    const lone = layoutState(chart([st('A', 200, 100), st('B', 600, 100)], [mv('A', 'B', 'go')])).moves[0];
+    expect(lone.pts.map(p => p.y)).toEqual([100, 100]);
+    const bent = layoutState(chart([st('A', 200, 100), st('B', 600, 100)], [mv('A', 'B', 'go'), mv('B', 'A', 'back', { via: [[400, 200]] })]));
+    expect(bent.moves[0].pts.map(p => p.y)).toEqual([100, 100]);
+    expect(bent.moves[1].pts[1]).toEqual({ x: 400, y: 200 });
+  });
+  it('draws a line whose bend sits on the centre of its state without NaN', () => {
+    const l = layoutState(chart([st('A', 200, 100), st('B', 600, 100)], [mv('A', 'B', 'go', { via: [[200, 100]] })]));
+    for (const p of l.moves[0].pts) expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
+  });
+  it('is the 1120 x 520 authoring sheet at most, and a chart as wide as the sheet is reported as too wide to read', () => {
+    expect(layoutState(chart([st('A', 50, 100), st('B', 1000, 100, { label: 'B' })], [mv('A', 'B')])).problems).toEqual(['the chart is 1118 units wide, at most 1053: bring the states closer']);
+    expect(layoutState(chart([st('A', 100, 100), st('B', 500, 100)], [mv('A', 'B')])).problems).toEqual([]);
+  });
+  it('reports a move that runs through a third state, and not one that bends around it', () => {
+    const states = [st('A', 200, 100), st('B', 400, 100), st('C', 700, 100)];
+    expect(layoutState(chart(states, [mv('A', 'C', 'go')])).problems).toEqual(['the move from A to C runs through B']);
+    expect(layoutState(chart(states, [mv('A', 'C', 'go', { via: [[400, 250], [700, 250]] })])).problems).toEqual([]);
+  });
+  it('reports a note that covers a state', () => {
+    const l = layoutState(chart([st('A', 200, 100), st('B', 600, 100)], [mv('A', 'B')], { x: 560, y: 80, text: 'on top of B' }));
+    expect(l.problems).toEqual(['the note covers state B']);
+  });
+  it('reports a label that the note leaves no free place for', () => {
+    const text = ['x', 'y', 'z'].map(c => c.repeat(26)).join(' ');
+    const l = layoutState(chart([st('A', 200, 100), st('B', 800, 100)], [mv('A', 'B', 'go')], { x: 350, y: 56, text }));
+    expect(l.problems).toEqual(['the label "go" of the move from A to B has no free place']);
   });
 });
 
 describe('state words', () => {
   it('says each move as from, on the text, becomes to, and names a start, an end and a choice by what they are', () => {
     const c = chart([st('s', 60, 100, { kind: 'start', label: undefined }), st('New', 300, 100), st('Managed', 600, 100, { mark: 'hot' }), st('e', 900, 100, { kind: 'end', label: undefined })], [mv('s', 'New'), mv('New', 'Managed', 'persist'), mv('Managed', 'e', 'commit / row deleted', { mark: 'bad' })], { x: 0, y: 300, text: 'merge is not a move' });
-    expect(stateWords(c)).toEqual(['start becomes New', 'New, on persist, becomes Managed', 'Managed, on commit / row deleted, becomes end, broken', 'Note: merge is not a move']);
+    expect(stateWords(c)).toEqual(['start becomes New', 'New, on persist, becomes Managed', 'Managed, on commit / row deleted, becomes end, broken', 'State Managed, the point of this step', 'Note: merge is not a move']);
   });
 });
 
@@ -102,5 +169,13 @@ describe('every state sheet in the lessons', () => {
       expect(a.cx - a.w / 2).toBeGreaterThanOrEqual(0);
       expect(a.cx + a.w / 2).toBeLessThanOrEqual(1120);
     });
+  });
+  it('draws the two moves between Managed and Removed as parallel lines, 28 apart', () => {
+    const sheet = LESSONS.find(l => l.id === 'jpa-states')!.steps[0].sheet as StateChart, l = layoutState(sheet);
+    const at = (from: string, to: string) => l.moves[sheet.moves.findIndex(m => m.from === from && m.to === to)].pts;
+    const remove = at('man', 'rem'), persist = at('rem', 'man');
+    expect(remove[0].y).toBe(remove[1].y);
+    expect(persist[0].y).toBe(persist[1].y);
+    expect(persist[0].y - remove[0].y).toBe(28);
   });
 });

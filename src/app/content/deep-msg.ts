@@ -1,16 +1,15 @@
-import type { Lesson, Mark, SeqItem, SeqMessage, Sequence } from '../core/model';
+import type { Lesson, SeqItem } from '../core/model';
+import { m, seq } from './draw';
 
-const m = (kind: SeqMessage['kind'], from: string, to: string, text: string, mark?: Mark): SeqMessage => ({ kind, from, to, text, ...(mark && { mark }) });
-const seq = (lifelines: [string, string][], ...items: SeqItem[]): Sequence => ({ type: 'sequence', lifelines: lifelines.map(([id, label]) => ({ id, label })), items });
 const SERVICE: [string, string][] = [['bk', 'Booking service'], ['db', 'PostgreSQL'], ['br', 'Kafka']];
 const RELAY: [string, string][] = [['db', 'PostgreSQL'], ['rl', 'Relay'], ['br', 'Kafka']];
-/** The relay loop; with a crash the relay stops after the publish and the rest did not happen. */
+/** The relay loop; with a crash the relay stops after the publish, and the note says what never happened. */
 const relayLoop = (crash: boolean) => {
   const read = [m('call', 'rl', 'db', 'SELECT unsent rows'), m('reply', 'db', 'rl', 'rows')];
   const items: SeqItem[] = crash
-    ? [...read, m('async', 'rl', 'br', 'publish BookingPlaced', 'hot'), { stop: 'rl' }, m('async', 'br', 'rl', 'ack', 'off'), m('call', 'rl', 'db', 'UPDATE sent_at', 'off')]
+    ? [...read, m('async', 'rl', 'br', 'publish BookingPlaced', 'hot'), { stop: 'rl', mark: 'bad' }]
     : [...read, m('async', 'rl', 'br', 'publish BookingPlaced'), m('async', 'br', 'rl', 'ack', 'hot'), m('call', 'rl', 'db', 'UPDATE sent_at'), m('reply', 'db', 'rl', 'updated')];
-  return seq(RELAY, { frame: 'loop', parts: [{ guard: 'while the relay runs', items }] }, ...(crash ? [{ note: 'Row still unsent: the next loop publishes it again', at: 'rl' }] : []));
+  return seq(RELAY, { frame: 'loop', parts: [{ guard: 'while the relay runs', items }] }, ...(crash ? [{ note: 'Crash before UPDATE sent_at: the row stays unsent, so the next loop publishes it again', at: 'rl' }] : []));
 };
 
 export const MSG: Lesson[] = [
@@ -322,7 +321,7 @@ export const MSG: Lesson[] = [
     edges: [['bk', 'db'], ['db', 'rl'], ['rl', 'br'], ['br', 'nt'], ['nt', 'ib']],
     steps: [
       { title: 'The dual write', say: 'The service saves the booking, then publishes an event. The database and Kafka share no transaction. A crash between the two leaves a booking that nobody hears about. Reverse the order and a failed save leaves a ghost event.', on: ['bk', 'db', 'rl', 'br'], down: ['br'], flows: [{ path: ['bk', 'db'], label: 'save', tone: 'ok' }], tags: { br: 'event never sent' },
-        sheet: seq(SERVICE, m('call', 'bk', 'db', 'save booking', 'ok'), m('reply', 'db', 'bk', 'saved', 'ok'), { stop: 'bk' }, m('async', 'bk', 'br', 'publish BookingPlaced', 'off'), { note: 'Kafka never hears of the booking', at: 'br' }) },
+        sheet: seq(SERVICE, m('call', 'bk', 'db', 'save booking', 'ok'), m('reply', 'db', 'bk', 'saved', 'ok'), { stop: 'bk', mark: 'bad' }, { note: 'The service died before it published: Kafka never hears of the booking', at: 'br' }) },
       { title: 'One local transaction', say: 'Write the booking and an outbox row in the same database transaction. Both commit or neither does. Nothing is sent yet, so a crash cannot split them.', on: ['bk', 'db'], hot: ['db'], fill: { db: 3 }, tags: { db: 'booking + event row' }, flows: [{ path: ['bk', 'db'], label: 'one commit', tone: 'ok' }],
         sheet: seq(SERVICE.slice(0, 2), m('call', 'bk', 'db', 'INSERT booking'), m('reply', 'db', 'bk', '1 row'), m('call', 'bk', 'db', 'INSERT outbox row', 'hot'), m('reply', 'db', 'bk', '1 row'), m('call', 'bk', 'db', 'COMMIT'), m('reply', 'db', 'bk', 'committed'), { note: 'Both rows commit, or neither', at: 'db' }), code: '@Transactional\npublic void place(Booking b) {\n  bookings.save(b);\n  outbox.save(OutboxRow.of("BookingPlaced",\n      b.id().toString(), json.write(b)));\n}' },
       { title: 'The outbox table', say: 'Each row has a stable id, the aggregate id, a type, the payload and a sent time. The id is what consumers use to drop copies. A partial index keeps the unsent rows cheap to find.', on: ['db'], hot: ['db'], code: 'CREATE TABLE outbox (\n  id           uuid PRIMARY KEY,\n  aggregate_id text NOT NULL,\n  type         text NOT NULL,\n  payload      jsonb NOT NULL,\n  created_at   timestamptz NOT NULL DEFAULT now(),\n  sent_at      timestamptz\n);\nCREATE INDEX outbox_unsent ON outbox (created_at)\n  WHERE sent_at IS NULL;' },
